@@ -82,6 +82,15 @@ CREATE TABLE IF NOT EXISTS cidades (
   n      INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (pais, cidade)
 );
+
+CREATE TABLE IF NOT EXISTS aparelhos (
+  aparelho     TEXT    NOT NULL PRIMARY KEY,
+  pais         TEXT    NOT NULL,
+  primeiro_dia TEXT    NOT NULL,
+  ultimo_dia   TEXT    NOT NULL,
+  aberturas    INTEGER NOT NULL DEFAULT 0,
+  kadishim     INTEGER NOT NULL DEFAULT 0
+);
 ```
 
 Se aparecer algo como *Query executed successfully*, deu certo.
@@ -97,17 +106,16 @@ Se aparecer algo como *Query executed successfully*, deu certo.
 4. **Deploy** (ele publica um "olá mundo" — é só para existir).
 5. Clique em **Edit code** (ou **</> Edit code**).
 6. **Apague tudo** o que estiver no editor.
-7. Cole o programinha. Ele já está pronto num documento do Drive dele, para
-   copiar sem procurar nada no GitHub — abra noutra aba do MESMO computador,
-   selecione tudo e copie:
+7. Cole o programinha. Abra noutra aba do MESMO computador o endereço abaixo
+   — é o arquivo puro, só texto, sem nada em volta —, aperte **Ctrl+A**
+   (seleciona tudo), **Ctrl+C** (copia), volte ao editor e **Ctrl+V**:
 
-   **Kadish — programinha do contador (Cloudflare Worker)**
-   https://docs.google.com/document/d/1M707BHzhTv5sYOuVEGUVK3lxitxOib_W1l9mHe_Fmu0/edit
+   https://raw.githubusercontent.com/erezchalom-a18y/tefila-kadish/main/contador-cloudflare/worker.js
 
-   (Conferido depois de criado, contra o `worker.js` do repositório: **137
-   linhas idênticas**, as 6 crases do SQL preservadas, zero aspas tortas e o
-   JavaScript passa no `node --check`. Aspa torta e crase trocada são os dois
-   jeitos de isto quebrar calado.)
+   (Até a v75 o código estava num documento do Drive. Na v76 o programinha
+   mudou — ganhou o número por aparelho —, e aquele documento ficou com a
+   versão VELHA. Este endereço é o próprio arquivo do repositório, então nunca
+   fica desatualizado. **Não use mais o documento do Drive.**)
 8. Clique em **Deploy** (ou **Save and deploy**).
 
 ---
@@ -123,6 +131,25 @@ Sem este passo o programinha não acha onde guardar.
 4. **Variable name:** `DB`  ← precisa ser exatamente `DB`, em maiúsculas.
 5. **D1 database:** escolha `kadish`.
 6. **Deploy** / **Save**.
+
+---
+
+## Passo 4b — a senha da lista por aparelho (v76)
+
+A lista "aparelho por aparelho" (quantas vezes cada um abriu o app e quantos
+Kadishim disse) **só sai com senha**. Os totais continuam abertos, como antes.
+
+1. Na página do Worker `contador-kadish`: **Settings** → **Variables and
+   Secrets**.
+2. **Add** → tipo **Secret**.
+3. **Variable name:** `CHAVE_CONTADOR`  ← exatamente assim.
+4. **Value:** uma senha comprida, **com pelo menos 12 letras e números**
+   (com menos que isso o programinha recusa e a lista fica fechada).
+   Guarde-a: é ela que abre a sua página.
+5. **Deploy** / **Save**.
+
+Sem este passo nada quebra: os Kadishim continuam somando, e a lista por
+aparelho simplesmente fica fechada para todo mundo — inclusive para você.
 
 ---
 
@@ -152,6 +179,17 @@ const ENDERECO_GERAL = 'https://contador-kadish.alguma-coisa.workers.dev';
 
 Depois **Commit changes**. Pronto — a partir daí o total geral aparece em
 `contador.html`.
+
+**A sua página com a lista por aparelho** é o mesmo `contador.html`, com a
+senha do passo 4b no fim do endereço, depois de `?k=`:
+
+```
+https://kadish.app/contador.html?k=SUA-SENHA
+```
+
+Abra esse endereço uma vez em cada aparelho seu: a página guarda a senha ali
+mesmo e, nas próximas vezes, basta `https://kadish.app/contador.html`.
+**Não mande esse endereço com a senha para ninguém** — quem o tiver vê a lista.
 
 ---
 
@@ -188,7 +226,12 @@ SQLite que o Cloudflare usa, e prova que:
 - o país vem junto e é guardado;
 - lixo é recusado: nussach inventado, língua inventada, corpo torto — nada soma;
 - pedido que não vem do app não soma;
-- o banco **não tem** coluna de IP, de aparelho nem de hora;
+- as tabelas das somas **não têm** coluna de IP, de aparelho nem de hora;
+- a tabela dos aparelhos (v76) guarda **só** o número sorteado, o país, o
+  primeiro e o último dia e as duas contagens — nada de IP, hora ou cidade;
+- a lista por aparelho **não sai sem a senha**, nem com a senha errada, nem
+  quando a senha não foi configurada;
+- um número de aparelho em formato estranho é recusado;
 - a tabela das cidades **não tem coluna de dia** — e, para isso não ser só uma
   promessa, a checagem foi provada ao contrário: pondo o dia ali de propósito,
   ela acusa `pais, cidade, dia, n` e reprova;

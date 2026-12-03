@@ -15,6 +15,14 @@
  *    desligado: enquanto ENDERECO_GERAL for string vazia, nada e enviado.
  *    Ver RELATORIO-CONTADOR.md para as opcoes e o que cada uma custa.
  *
+ * O NUMERO DO APARELHO (02/12, v76) — decisao dele: "quantas pessoas
+ * acessaram, quantos acessos de cada pessoa". Quem tocou "OK, prosseguir" no
+ * aviso de privacidade ganha um numero SORTEADO aqui mesmo (12 letras hexa,
+ * `tefila_aparelho`), que vai junto com cada Kadish e com cada abertura do app.
+ * O numero nao diz quem e a pessoa: nao sai do nome, do telefone nem de nada.
+ * Quem tocou "Apenas o essencial" (ou ainda nao respondeu) NAO ganha numero —
+ * e a pergunta e feita a cada envio, nunca guardada de antemao.
+ *
  * Um Kadish so e contado quando a pessoa chega ao FIM: o audio precisa passar
  * de 90% do ultimo verso. Abrir o app e fechar nao conta. Ouvir de novo o mesmo
  * Kadish conta de novo — sao dois Kadishim ditos.
@@ -42,6 +50,25 @@
 
   const conta = (obj, k) => { if (k) obj[k] = (obj[k] || 0) + 1; };
 
+  // ---- o numero do aparelho (v76) ----
+  const CHAVE_APARELHO = 'tefila_aparelho';
+  const APARELHO = /^[0-9a-f]{12}$/;
+  /** O numero deste aparelho, ou null. Null SEMPRE que a pessoa nao tiver
+   *  tocado "OK, prosseguir" — e nesse caso nem e sorteado. */
+  function aparelho() {
+    try {
+      if (localStorage.getItem('tefila_consent') !== 'full') return null;
+      let id = localStorage.getItem(CHAVE_APARELHO);
+      if (!id || !APARELHO.test(id)) {
+        const b = new Uint8Array(6);
+        crypto.getRandomValues(b);
+        id = Array.from(b, x => x.toString(16).padStart(2, '0')).join('');
+        localStorage.setItem(CHAVE_APARELHO, id);
+      }
+      return id;
+    } catch (e) { return null; }
+  }
+
   /** Registra um Kadish dito ate o fim. */
   function registrar({ nussach, tipo, lingua, quando }) {
     const d = ler();
@@ -54,8 +81,23 @@
     if (!d.primeiro) d.primeiro = agora;
     d.ultimo = agora;
     gravar(d);
-    enviar({ nussach, tipo, lingua });
+    const ap = aparelho();
+    enviar(ap ? { nussach, tipo, lingua, aparelho: ap } : { nussach, tipo, lingua });
     return d;
+  }
+
+  /** Uma abertura do app (v76). So conta com numero de aparelho — sem ele,
+   *  uma abertura solta nao diz nada a ninguem, e nao sai. Uma vez por
+   *  carregamento: o `_contouAbertura` impede que o aceite do aviso, chegando
+   *  depois do carregamento, conte a mesma abertura duas vezes. */
+  let contouAbertura = false;
+  function abriu() {
+    if (contouAbertura) return false;
+    const ap = aparelho();
+    if (!ap) return false;
+    contouAbertura = true;
+    enviar({ evento: 'abriu', aparelho: ap });
+    return true;
   }
 
   /** So envia se alguem tiver posto um endereco. Falha em silencio de proposito:
@@ -141,7 +183,7 @@
     } catch (e) { return null; }
   }
 
-  raiz.Contador = { registrar, vigiar, resumo, ler, zerar, geral, ENDERECO_GERAL };
+  raiz.Contador = { registrar, vigiar, resumo, ler, zerar, geral, abriu, aparelho, ENDERECO_GERAL };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 if (typeof module !== 'undefined' && module.exports) module.exports = globalThis.Contador;

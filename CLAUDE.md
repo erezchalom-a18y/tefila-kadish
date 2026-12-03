@@ -4582,3 +4582,146 @@ As 20 checagens verdes antes e depois. Na rodada de depois, quatro deram
 TIMEOUT de navegador (pagina que nao abriu em 30s, audio que nao chegou a
 tocar) e ficaram verdes rodadas sozinhas, sem mudar nada — maquina carregada,
 nao defeito. A `trava-sincronia` fica verde: nada disto toca no modulo SYNC.
+
+## A dedicatoria do app (02/12, v75)
+
+Ele: o app e *leilui nishmat* **Haim Chalom ben Tera z"l** — grafia hebraica
+dada por ele: **חיים שלום בן תרה ז״ל**. E sobre onde: *"nao precisa aparecer
+em todas as telas"*.
+
+Nao e o "Em memoria de" (que e de QUEM REZA e mora no alto). E do proprio app,
+entao ficou em dois lugares, e so neles:
+
+1. **Depois do ultimo verso** (`#dedicatoriaApp`, `pintarDedicatoriaApp`), como
+   a dedicatoria no fim de um livro. So na reza — o Treino a esconde. Nao custa
+   um pixel do alto: o piso dos 60% nao e tocado.
+2. **No fim do "O que e?"**, um trecho "Dedicatoria" (em `desenharSobre`).
+
+Uma tabela so (`DEDICATORIA_APP`, `DEDICATORIA_APP_NOME`, `DEDICATORIA_APP_HEB`)
+para os dois lugares: o nome nunca e escrito duas vezes. As 6 linguas alem de
+pt e he sao rascunho de IA.
+
+**A auditoria que ele pediu antes de publicar achou tres coisas, e as tres
+foram consertadas antes de sair:**
+- a linha estava no latao (`--brass`): **3,66:1** no Pergaminho e 4,34:1 no
+  Escuro, abaixo dos 4,5:1 de letra pequena. Passou ao `--text-soft` (7,66 /
+  9,82 / 9,09), e o dourado ficou num fio em cima, que e enfeite;
+- no painel o hebraico nao ganhava a fonte hebraica (o `.da-heb` estava preso
+  a `.dedicatoria-app`);
+- a frase alema estava torta.
+
+**E duas coisas que ela achou e que JA ESTAVAM na v74 — nao consertadas, ficam
+para ele decidir:**
+- **com `?n=sefaradi` no endereco e nada guardado, o rotulo diz "Chabad" e o
+  audio e o Sefaradi.** Medido na v74 publicada, igual. E a familia de 03/09
+  ("duas contas para a mesma pergunta"), no caminho de quem abre por um link
+  com `?n=`.
+- `checar-sincronia.mjs` da **verso errado = 2 no sefaradi_yatom e 1 no
+  sefaradi_derabanan**; este arquivo diz que tem de ser zero. Os dados de
+  sync nao foram tocados nesta rodada. Sincronia e com ele (regra 0).
+
+**No Windows o `testar-contador.mjs` ficava vermelho a toa**: ele achava o
+bloco SQL do COMO-LIGAR.md com `/```sql\n/`, e o git do Windows entrega CRLF.
+Passou a `\r?\n` (v76). A mesma familia do aviso sobre a `trava-sincronia`.
+
+## O numero por aparelho (02/12, v76) — a regra de privacidade mudou, por decisao dele
+
+Ele: *"queria ter um lugar ou link que eu pudesse acessar o contador, e saber
+quantas pessoas acessaram, quanto acessos de cada pessoa"*. Levei as duas
+saidas — (1) contar sem identificar ninguem (faixas de uso, "primeira vez"),
+(2) um numero por aparelho — com o custo de cada uma escrito, e ele escolheu a
+**(2)**. Isto contraria, por escolha dele, o que estava escrito acima ("nunca
+acrescentar identificador de aparelho"). O que vale a partir daqui:
+
+- **O numero e sorteado no aparelho** (`tefila_aparelho`, 12 letras hexa,
+  `crypto.getRandomValues`). Nao sai de nome, telefone, nada.
+- **So existe para quem tocou "OK, prosseguir"** no aviso de privacidade
+  (`tefila_consent === 'full'`). "Apenas o essencial" = sem numero, e a pergunta
+  e feita a CADA envio, nunca guardada antes. Ate a v75 o contador ignorava essa
+  escolha (nao fazia diferenca: nada identificava). Agora faz.
+- **Vai junto com cada Kadish e com cada abertura do app** (`Contador.abriu()`,
+  uma por carregamento, e tambem no aceite do aviso — senao a primeira abertura
+  de quem aceita nunca contaria).
+- **Mora numa tabela propria, `aparelhos`**: aparelho · pais · primeiro dia ·
+  ultimo dia · aberturas · kadishim. **Sem IP, sem hora, sem cidade.** Aparelho
+  + cidade + dia e uma pessoa numa cidade pequena — a mesma razao que deixou as
+  cidades sem dia. As tabelas das SOMAS continuam sem aparelho nenhum.
+- **A lista so sai com a chave**: `GET /aparelhos?k=` igual ao segredo
+  `CHAVE_CONTADOR` do Worker (12+ caracteres). Sem o segredo configurado a porta
+  fica FECHADA para todos. Os totais (`GET /`) continuam publicos: sao somas.
+- **A pagina dele e o mesmo `contador.html`**, aberta uma vez com `?k=SENHA`. A
+  senha fica guardada SO naquele aparelho e sai da barra na hora
+  (`history.replaceState`) — para nao ir parar num print.
+- **O aviso de privacidade mudou nas 8 linguas** (e no texto de reserva do
+  HTML): dizia "dados anonimos", e com um numero por aparelho isso deixou de ser
+  verdade. Agora diz o que se conta, que o numero e sorteado e sem nome, e que
+  so com "OK, prosseguir". Cita o botao com o rotulo EXATO de cada lingua
+  (conferido contra `consent_accept`; a primeira volta errou en e it). Medido num
+  iPhone SE nas 8: cabe, e o botao continua no ponto do dedo.
+
+**O documento do Drive com o worker ficou VELHO.** O COMO-LIGAR.md mandava
+copiar o programinha de um Google Doc (137 linhas da v63). Agora manda abrir o
+`raw.githubusercontent` do proprio `worker.js` — o arquivo do repositorio, que
+nao tem como envelhecer. O Doc continua no Drive dele e nao deve ser usado.
+
+**Provas:**
+- `testar-contador.mjs` ganhou 17 conferencias (37 no total): pessoas, acessos e
+  Kadishim por aparelho; sem numero o Kadish continua no total; numero de formato
+  estranho, de fora do app ou com lixo nao vira aparelho; os totais publicos nao
+  mostram aparelho; as **quatro** maneiras de NAO ler a lista (sem chave, chave
+  errada, chave nao configurada, chave curta); colunas exatas da tabela nova.
+  **Provada ao contrario**: com a lista aberta sem senha acusa 4; com `cidade`
+  na tabela dos aparelhos acusa 3.
+- **Ensaio de ponta a ponta sem Cloudflare**: o app servido com o
+  `ENDERECO_GERAL` apontando para o MESMO `worker.js` sobre SQLite. Recusar = o
+  Kadish sai sem numero e nenhum numero e criado; aceitar = abertura + Kadishim
+  com o mesmo numero, e reabrir conta mais uma abertura; `contador.html?k=` mostra
+  1 pessoa · 2 acessos · 2 Kadishim, a senha some da barra, senha errada diz que
+  nao abriu e oferece esquecer.
+
+**O que continua faltando e e dele:** criar a conta do Cloudflare (pendente
+desde 21/08) e, agora, o segredo `CHAVE_CONTADOR` (passo 4b do COMO-LIGAR.md).
+Sem isso nada sai de aparelho nenhum: `ENDERECO_GERAL` continua vazio.
+
+## Ouvir e comparar (02/12, v77) — ESCONDIDO até ele aprovar
+
+Ele escolheu o "Ouvir e comparar" em 02/12: *"a pessoa grava um verso e ouve o
+Rabino e a si mesma em seguida, verso a verso"* — e o app **não dá nota**.
+Depois: *"queria testar a parte da gravação e comparação antes de botar no ar"*.
+
+- **Só existe com `?pratica` no endereço** (o index.html repassa a busca, e o
+  recarregar do VERSAO também). Sem ele a tela nem existe no DOM. Ligar para
+  todos é tirar a primeira linha do módulo, e isso é decisão dele.
+- Botão "🎙 Gravar e comparar" numa linha do Treino. Tela entre o cabeçalho e
+  o menu do pé (z-index 310, abaixo do menu, como as outras): frase N de T com
+  ‹ ›, o hebraico e a transliteração da frase, ▶ Ouvir o Rabino · ● Gravar ·
+  ▶ Ouvir a minha voz · ▶ Rabino, depois eu. Abre na frase onde a reza estava.
+- **Não toca no módulo SYNC.** Só LÊ `SYNC.passos()` (que já traz o `parar` do
+  fim-da-voz.json) e `SYNC.espiar()`. O Rabino toca num elemento PRÓPRIO, nunca
+  no #audioPlayer. Um elemento só para as duas vozes: no iOS um elemento
+  destravado por um toque continua destravado, e o "Rabino, depois eu" precisa.
+- **O fim da frase**: agendado por relógio de parede (a lição de 28/08), com
+  +150 ms de folga (depois do fim da voz há 320–760 ms de silêncio). Quando o
+  prazo vence ele confere no relógio do áudio: se o som engasgou, arma de novo
+  para o que falta. A primeira versão cortava a frase cedo quando o áudio
+  demorava a carregar, e o teste pegou.
+- **Formato da gravação**: o primeiro que o MediaRecorder aceitar, na ordem
+  mp4 → webm/opus → webm → ogg, e o Blob leva o `mimeType` do gravador. O
+  código antigo (toggleRecord, do admin) carimbava 'audio/webm' em tudo, e o
+  iPhone não toca um mp4 chamado de webm.
+- O microfone é solto ao tocar Parar: com ele aberto o iPhone toca baixinho,
+  pelo alto-falante de ouvido.
+- **Privacidade**: a gravação fica só na memória, some ao trocar de frase ou
+  sair da tela, e nunca sai do aparelho. Nada é guardado.
+- Textos na tabela `TXT` do próprio módulo, nas 8 línguas (as 7 além do pt são
+  rascunho de IA).
+- **testar-pratica.mjs** (no workflow): microfone de mentira do Chromium, 31
+  conferências — escondido sem a marca, abre na frase certa, o Rabino começa
+  DENTRO da frase e para no fim da voz, a gravação tem som, a minha voz toca,
+  os dois em ordem, trocar de frase joga fora, o áudio da reza não é tocado,
+  sem microfone explica por quê, menu e sair do Treino fecham, 8 línguas.
+  Esteve vermelho com a versão ingênua (parava em 7,92 com a voz acabando em
+  9,98).
+- **O que o microfone de mentira NÃO prova**: o iPhone/iPad. O Safari grava em
+  mp4 e a sessão de áudio muda quando o microfone abre — isso só se sabe no
+  aparelho dele, e no iPad o microfone só abre em HTTPS (ou seja, publicado).

@@ -1,5 +1,6 @@
 -- A tabela dos totais. Uma linha por combinacao de pais, nussach, tipo, lingua
 -- e dia. Nao ha coluna de pessoa, de aparelho nem de IP: nao existe o que vazar.
+-- (O numero do aparelho, desde a v76, mora so na tabela `aparelhos`, no fim.)
 CREATE TABLE IF NOT EXISTS contagem (
   pais    TEXT    NOT NULL,
   nussach TEXT    NOT NULL,
@@ -26,4 +27,25 @@ CREATE TABLE IF NOT EXISTS cidades (
   cidade TEXT    NOT NULL,
   n      INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (pais, cidade)
+);
+
+-- A tabela dos aparelhos (02/12, v76). DECISAO DELE: "quero saber quantas
+-- pessoas acessaram, quantos acessos de cada pessoa". Entre as duas saidas
+-- que levei, ele escolheu o numero por aparelho. Entao aqui ha, sim, uma
+-- coluna de aparelho — mas o aparelho e um numero SORTEADO no proprio
+-- telefone, que nao diz quem e a pessoa, e so existe em quem aceitou o aviso
+-- de privacidade com "OK, prosseguir".
+--
+-- O que NAO tem aqui, de proposito: IP, hora, cidade, nome. Aparelho + cidade
+-- + dia apontaria para uma pessoa numa cidade pequena — a mesma razao que
+-- deixou a tabela das cidades sem dia.
+--
+-- A lista desta tabela so sai do Worker com a chave (segredo CHAVE_CONTADOR).
+CREATE TABLE IF NOT EXISTS aparelhos (
+  aparelho     TEXT    NOT NULL PRIMARY KEY,
+  pais         TEXT    NOT NULL,
+  primeiro_dia TEXT    NOT NULL,
+  ultimo_dia   TEXT    NOT NULL,
+  aberturas    INTEGER NOT NULL DEFAULT 0,
+  kadishim     INTEGER NOT NULL DEFAULT 0
 );

@@ -152,7 +152,83 @@ async function desenharGeral() {
         voltar a uma pessoa.</p>
       <p style="margin-bottom:0">A lista de cidades é guardada <b>sem o dia</b>, de
         propósito: “cidade X, no dia tal, 1 Kadish” é quase um nome numa cidade
-        pequena. Sem o dia, ela diz apenas que já rezaram dali.</p></div>`;
+        pequena. Sem o dia, ela diz apenas que já rezaram dali.</p></div>` +
+     `<div id="corpoAparelhos"></div>`;
+  desenharAparelhos();
+}
+
+// ---------- Pessoas: aparelho por aparelho (v76) ----------
+// Decisao dele em 02/12: "quantas pessoas acessaram, quantos acessos de cada
+// pessoa" — com numero por aparelho. A lista so sai do Worker com a chave
+// (segredo CHAVE_CONTADOR). A chave chega UMA vez pelo endereco (?k=...),
+// fica guardada SO neste aparelho e sai do endereco na hora, para nao ficar
+// na barra nem ir parar num print.
+const CHAVE_LOCAL = 'tefila_chave_contador';
+(function guardarChaveDoEndereco() {
+  try {
+    const u = new URL(location.href);
+    const k = u.searchParams.get('k');
+    if (k) {
+      localStorage.setItem(CHAVE_LOCAL, k);
+      u.searchParams.delete('k');
+      history.replaceState(null, '', u.pathname + (u.search || '') + u.hash);
+    }
+  } catch (e) {}
+})();
+
+async function desenharAparelhos() {
+  const alvo = document.getElementById('corpoAparelhos');
+  if (!alvo) return;
+  let chave = '';
+  try { chave = localStorage.getItem(CHAVE_LOCAL) || ''; } catch (e) {}
+  if (!chave) {
+    alvo.innerHTML = `<div class="nota"><p style="margin-bottom:0"><b>Pessoas, aparelho por
+      aparelho:</b> abra esta página uma vez com a sua senha no fim do endereço
+      (<code>contador.html?k=SUA-SENHA</code>). Passo 4b do COMO-LIGAR.md.</p></div>`;
+    return;
+  }
+  let d = null, status = 0;
+  try {
+    const u = new URL(Contador.ENDERECO_GERAL);
+    u.pathname = u.pathname.replace(/\/+$/, '') + '/aparelhos';
+    u.searchParams.set('k', chave);
+    const r = await fetch(u, { cache: 'no-store' });
+    status = r.status;
+    if (r.ok) d = await r.json();
+  } catch (e) {}
+  if (!d) {
+    alvo.innerHTML = `<div class="nota"><p style="margin-bottom:0">` + (status === 403
+      ? `A senha guardada neste aparelho não abriu a lista. Abra de novo com
+         <code>?k=</code> e a senha certa do passo 4b.`
+      : `Não consegui buscar a lista por aparelho agora.`) +
+      ` <button id="esquecerChave" style="margin-top:10px">Esquecer a senha deste aparelho</button></p></div>`;
+    const b = document.getElementById('esquecerChave');
+    if (b) b.onclick = () => { try { localStorage.removeItem(CHAVE_LOCAL); } catch (e) {} desenharAparelhos(); };
+    return;
+  }
+  const dia = s => s ? new Date(s + 'T12:00:00').toLocaleDateString('pt-BR') : '—';
+  alvo.innerHTML =
+    `<h2 style="text-align:center;color:var(--fraco);font-size:15px;letter-spacing:.1em;
+                text-transform:uppercase;margin:34px 0 0">pessoas</h2>
+     <div class="grande">${d.pessoas}</div>
+     <div class="legenda">${d.pessoas === 1 ? 'aparelho diferente' : 'aparelhos diferentes'} ·
+       ${d.aberturas} ${d.aberturas === 1 ? 'acesso' : 'acessos'} ·
+       ${d.kadishim} ${d.kadishim === 1 ? 'Kadish' : 'Kadishim'}</div>` +
+    (d.porAparelho.length ? `<section><h2>aparelho por aparelho</h2>
+      <div style="overflow-x:auto"><table style="font-size:15px;min-width:420px">
+        <tr style="color:var(--fraco)"><td>aparelho</td><td>país</td><td>de</td><td>até</td>
+          <td class="n" style="color:var(--fraco)">acessos</td><td class="n" style="color:var(--fraco)">Kadishim</td></tr>` +
+      d.porAparelho.map(([id, pais, de, ate, ab, ka]) =>
+        `<tr><td style="font-family:monospace">${esc(id.slice(0, 6))}</td><td>${esc(paisNome(pais))}</td>` +
+        `<td>${esc(dia(de))}</td><td>${esc(dia(ate))}</td>` +
+        `<td class="n">${ab}</td><td class="n">${ka}</td></tr>`).join('') +
+      `</table></div></section>` : '') +
+    `<div class="nota"><p style="margin-bottom:0">Cada linha é <b>um aparelho</b>, não uma
+      pessoa com nome: o número é sorteado no próprio telefone e não diz quem é.
+      Uma pessoa com celular e iPad aparece duas vezes; quem apaga os dados do
+      navegador volta como aparelho novo; quem tocou “Apenas o essencial” no aviso
+      de privacidade não aparece aqui (mas os Kadishim dele continuam no total acima).
+      Não há hora, cidade nem endereço de internet nesta lista.</p></div>`;
 }
 desenharGeral();
 

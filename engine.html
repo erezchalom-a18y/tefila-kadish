@@ -2346,6 +2346,74 @@
     font-size: 0.86em; font-style: italic; color: var(--text-soft, #4d3d2d);
   }
 
+  /* 02/12 — A DEDICATORIA DO APP (v75). Nao e a do "Em memoria de", que e de
+     quem reza e mora no alto: esta e do proprio app, e por isso vem DEPOIS do
+     ultimo verso, como a dedicatoria no fim de um livro. Ele: "nao precisa
+     aparecer em todas as telas" — entao so a reza a mostra (o Treino nao), e
+     ela nao custa um pixel do alto: so quem chega ao fim do Kadish a encontra.
+     Texto na tabela DEDICATORIA_APP, nas 8 linguas (regra 6). */
+  /* A LETRA e na cor do "Em memoria de" (--text-soft), e nao no latao: medido
+     na auditoria de 02/12, o latao sobre o papel da leitura dava 3,66:1 no
+     Pergaminho e 4,34:1 no Escuro — abaixo dos 4,5:1 de letra pequena. O
+     dourado fica no FIO de cima, que e enfeite e nao precisa ser lido. */
+  .dedicatoria-app {
+    margin: 30px auto 18px; padding-top: 16px; max-width: 30em;
+    text-align: center; line-height: 1.6;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 15px; font-weight: 400; color: var(--text-soft, #4d3d2d);
+  }
+  .dedicatoria-app::before {
+    content: ''; display: block; width: 64px; height: 1px; margin: 0 auto 14px;
+    background: linear-gradient(90deg, transparent, var(--brass), transparent);
+  }
+  /* .da-heb vale nos dois lugares (fim do Kadish e painel "O que e?") */
+  .da-heb {
+    font-family: 'Frank Ruhl Libre', serif; font-size: 1.08em;
+    direction: rtl; unicode-bidi: isolate;
+  }
+  .dedicatoria-app .da-nome { font-style: italic; }
+  body.modo-treino .dedicatoria-app { display: none; }
+
+  /* v77 — OUVIR E COMPARAR (escondido: so com ?pratica no endereco).
+     A linha aparece so no Treino; o painel e uma tela, como as outras, entre
+     o cabecalho e o menu do pe, e abaixo do menu (310 < 320). */
+  .pratica-linha { display: none; justify-content: center; margin-top: 7px; }
+  body.modo-treino.pratica-ligada .pratica-linha { display: flex; }
+  .pratica-abrir {
+    font: inherit; font-size: 14px; padding: 7px 16px; min-height: 34px;
+    border-radius: 999px; border: 1px solid var(--brass); background: transparent;
+    color: var(--text, #2a2016); cursor: pointer;
+  }
+  .pratica-tela {
+    display: none; position: fixed; left: 0; right: 0;
+    top: var(--topo, 0px); bottom: var(--pe-menu, 52px); z-index: 310;
+    background: var(--bg-leitura, var(--bg)); overflow-y: auto;
+    padding: 18px 16px 24px; text-align: center;
+  }
+  body.pratica-aberta .pratica-tela { display: block; }
+  .pratica-tela h2 { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 500;
+    font-size: 24px; margin: 0 0 4px; color: var(--text, #2a2016); }
+  .pratica-ajuda { font-size: 14px; color: var(--text-soft, #4d3d2d); max-width: 30em;
+    margin: 0 auto 14px; line-height: 1.5; }
+  .pratica-nav { display: flex; align-items: center; justify-content: center; gap: 14px;
+    margin: 6px 0 10px; font-size: 15px; color: var(--text-soft, #4d3d2d); }
+  .pratica-nav button { font: inherit; font-size: 20px; width: 44px; height: 44px; border-radius: 50%;
+    border: 1px solid var(--brass); background: transparent; color: var(--text, #2a2016); cursor: pointer; }
+  .pratica-nav button:disabled { opacity: .3; cursor: default; }
+  .pratica-heb { font-family: 'Frank Ruhl Libre', serif; font-size: 26px; direction: rtl;
+    unicode-bidi: isolate; line-height: 1.5; margin: 6px auto; max-width: 30em; color: var(--text, #2a2016); }
+  .pratica-tl { font-style: italic; font-size: 19px; line-height: 1.5; margin: 0 auto 16px;
+    max-width: 30em; color: var(--text, #2a2016); }
+  .pratica-botoes { display: flex; flex-direction: column; gap: 10px; max-width: 340px; margin: 0 auto; }
+  .pratica-botoes button { font: inherit; font-size: 17px; min-height: 50px; border-radius: 14px;
+    border: 1px solid var(--brass); background: var(--bg, #f4ede0); color: var(--text, #2a2016); cursor: pointer; }
+  .pratica-botoes button:disabled { opacity: .35; cursor: default; }
+  .pratica-botoes .pratica-gravar { background: #b3261e; border-color: #b3261e; color: #fff; }
+  .pratica-botoes .pratica-gravar.gravando { background: #fff; color: #b3261e; }
+  .pratica-estado { min-height: 1.5em; margin: 12px auto 0; font-size: 14px; color: var(--text-soft, #4d3d2d); }
+  .pratica-voltar { margin-top: 18px; font: inherit; font-size: 15px; background: none; border: none;
+    color: var(--text-soft, #4d3d2d); text-decoration: underline; cursor: pointer; min-height: 40px; }
+
   /* As caixinhas dos avisos do calendario (11/09). Cada linha e um alvo de
      toque inteiro — o dedo acerta o rotulo, nao so o quadradinho. */
   .avisos-lista { display: flex; flex-direction: column; gap: 2px; }
@@ -3188,7 +3256,7 @@
 //
 // A trava do sessionStorage existe para nao entrar em laco de recarga se algum
 // dia os dois numeros discordarem por engano.
-const VERSAO = '2026-11-18 · 74';
+const VERSAO = '2026-12-02 · 77';
 // Escreve a versao nos DOIS lugares a partir da mesma constante — no alto da
 // tela e nos Ajustes. Escrever a mao nos dois ja fez os dois discordarem.
 document.addEventListener('DOMContentLoaded', () => {
@@ -3515,7 +3583,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 <!-- LGPD consent banner -->
 <div class="consent-banner" id="consentBanner">
-  <strong data-i18n="consent_title">Privacidade</strong> · <span data-i18n="consent_text">Este app coleta dados anônimos de uso e, se você cadastrar, seu nome e data do falecimento ficam guardados localmente. Conforme LGPD/GDPR, você pode apagar tudo a qualquer momento.</span>
+  <strong data-i18n="consent_title">Privacidade</strong> · <span data-i18n="consent_text">Este app conta os Kadishim ditos e, se você tocar em “OK, prosseguir”, também quantas vezes este aparelho abre o app — com um número sorteado no aparelho, sem seu nome. Se você cadastrar, o nome e a data do falecimento ficam só neste aparelho. Conforme LGPD/GDPR, você pode apagar tudo a qualquer momento.</span>
   <div class="consent-banner-actions">
     <button id="consentDecline" data-i18n="consent_decline">Apenas o essencial</button>
     <button class="primary" id="consentAccept" data-i18n="consent_accept">OK, prosseguir</button>
@@ -3667,6 +3735,10 @@ document.addEventListener('DOMContentLoaded', () => {
       <button class="active" data-rep="3">3×</button>
       <button data-rep="5">5×</button>
     </div>
+  </div>
+  <!-- v77 — Ouvir e comparar. Escondido: so existe com ?pratica no endereco. -->
+  <div class="pratica-linha" id="praticaLinha">
+    <button class="pratica-abrir" id="praticaAbrir" type="button">🎙 <span id="praticaAbrirTxt">Gravar e comparar</span></button>
   </div>
 </div>
 
@@ -5073,6 +5145,39 @@ const CONVITE = {
   ru: 'нажмите здесь и впишите имя', he: 'לחצו כאן והוסיפו את השם',
 };
 
+// 02/12 — A DEDICATORIA DO APP (v75), pedido dele: o app e dedicado
+// "leilui nishmat Haim Chalom ben Tera z"l". Grafia hebraica dada por ele:
+// חיים שלום בן תרה ז״ל. O nome e a frase hebraica sao os mesmos nas 8; muda
+// so o que esta em volta. `linha` vai no fim do Kadish; `h` e `p` sao o trecho
+// no fim do painel "O que e?". As 7 linguas alem do pt sao rascunho de IA.
+const DEDICATORIA_APP_HEB = 'לעילוי נשמת';
+const DEDICATORIA_APP_NOME = { lat: 'Haim Chalom ben Tera z"l', heb: 'חיים שלום בן תרה ז״ל' };
+const DEDICATORIA_APP = {
+  pt: { linha: 'Este app é dedicado', h: 'Dedicatória', p: 'Este app é dedicado à elevação da alma de' },
+  en: { linha: 'This app is dedicated', h: 'Dedication', p: 'This app is dedicated to the elevation of the soul of' },
+  es: { linha: 'Esta app está dedicada', h: 'Dedicatoria', p: 'Esta app está dedicada a la elevación del alma de' },
+  fr: { linha: 'Cette application est dédiée', h: 'Dédicace', p: 'Cette application est dédiée à l’élévation de l’âme de' },
+  it: { linha: 'Questa app è dedicata', h: 'Dedica', p: 'Questa app è dedicata all’elevazione dell’anima di' },
+  de: { linha: 'Diese App ist gewidmet', h: 'Widmung', p: 'Diese App ist gewidmet zur Erhebung der Seele von' },
+  ru: { linha: 'Это приложение посвящено', h: 'Посвящение', p: 'Это приложение посвящено возвышению души' },
+  he: { linha: 'האפליקציה מוקדשת', h: 'הקדשה', p: 'האפליקציה מוקדשת' },
+};
+const escDA = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// Uma conta so para o nome: em hebraico vai so o hebraico; nas outras, o nome
+// latino seguido do hebraico.
+function nomeDaDedicatoriaApp(lang) {
+  const heb = `<span class="da-heb">${escDA(DEDICATORIA_APP_NOME.heb)}</span>`;
+  return lang === 'he' ? heb : `<span class="da-nome">${escDA(DEDICATORIA_APP_NOME.lat)}</span> · ${heb}`;
+}
+function pintarDedicatoriaApp() {
+  const el = document.getElementById('dedicatoriaApp');
+  if (!el) return;
+  const lang = (typeof state !== 'undefined' && state.lang) || 'pt';
+  const t = DEDICATORIA_APP[lang] || DEDICATORIA_APP.pt;
+  el.setAttribute('lang', lang);
+  el.innerHTML = `${escDA(t.linha)} <span class="da-heb">${escDA(DEDICATORIA_APP_HEB)}</span><br>${nomeDaDedicatoriaApp(lang)}`;
+}
+
 /**
  * A dedicatoria vai ANTES do primeiro verso e rola junto com o texto, como a
  * dedicatoria de um livro — nao como faixa fixa, que roubaria altura de leitura
@@ -5567,6 +5672,12 @@ function desenharVersos() {
 
     main.appendChild(verseEl);
   });
+  // 02/12 — a dedicatoria do app fecha o Kadish (ver .dedicatoria-app no CSS)
+  const dApp = document.createElement('div');
+  dApp.className = 'dedicatoria-app';
+  dApp.id = 'dedicatoriaApp';
+  main.appendChild(dApp);
+  pintarDedicatoriaApp();
 }
 desenharVersos();
 
@@ -7328,7 +7439,7 @@ const I18N = {
     toast_pessoa_removida: 'Pessoa removida',
     toast_pessoa_atual: 'Rezando por',
     setup_skip_btn: 'Pular', setup_save: 'Salvar',
-    consent_title: 'Privacidade', consent_text: 'Este app coleta dados anônimos de uso e, se você cadastrar, seu nome e data do falecimento ficam guardados localmente. Conforme LGPD/GDPR, você pode apagar tudo a qualquer momento.',
+    consent_title: 'Privacidade', consent_text: 'Este app conta os Kadishim ditos e, se você tocar em “OK, prosseguir”, também quantas vezes este aparelho abre o app — com um número sorteado no aparelho, sem seu nome. Se você cadastrar, o nome e a data do falecimento ficam só neste aparelho. Conforme LGPD/GDPR, você pode apagar tudo a qualquer momento.',
     consent_decline: 'Apenas o essencial', consent_accept: 'OK, prosseguir',
     opiniao_title: "Sua opinião",
     opiniao_intro: "Escreva o que achou, o que faltou ou o que está errado. O que você escrever aqui sai do aparelho e vai para quem cuida do app.",
@@ -7430,7 +7541,7 @@ const I18N = {
     toast_pessoa_removida: 'Person removed',
     toast_pessoa_atual: 'Praying for',
     setup_skip_btn: 'Skip', setup_save: 'Save',
-    consent_title: 'Privacy', consent_text: 'This app collects anonymous usage data, and if you register, your name and date of passing are stored locally. Per GDPR/LGPD, you can delete everything at any time.',
+    consent_title: 'Privacy', consent_text: 'This app counts the Kaddishes said and, if you tap “OK, proceed”, also how often this device opens the app — with a random number created on the device, without your name. If you register, the name and date of passing stay only on this device. Per GDPR/LGPD, you can delete everything at any time.',
     consent_decline: 'Essential only', consent_accept: 'OK, proceed',
     opiniao_title: "Your feedback",
     opiniao_intro: "Tell us what you thought, what was missing or what is wrong. What you write here leaves your device and goes to whoever looks after the app.",
@@ -7532,7 +7643,7 @@ const I18N = {
     toast_pessoa_removida: 'Persona eliminada',
     toast_pessoa_atual: 'Rezando por',
     setup_skip_btn: 'Omitir', setup_save: 'Guardar',
-    consent_title: 'Privacidad', consent_text: 'Esta app recolecta datos de uso anónimos y, si te registras, tu nombre y fecha de fallecimiento se guardan localmente. Según LGPD/GDPR, puedes borrar todo en cualquier momento.',
+    consent_title: 'Privacidad', consent_text: 'Esta app cuenta los Kadish dichos y, si tocas «OK, continuar», también cuántas veces este dispositivo abre la app — con un número sorteado en el dispositivo, sin tu nombre. Si te registras, el nombre y la fecha de fallecimiento quedan solo en este dispositivo. Según LGPD/GDPR, puedes borrar todo en cualquier momento.',
     consent_decline: 'Solo lo esencial', consent_accept: 'OK, continuar',
     opiniao_title: "Tu opinión",
     opiniao_intro: "Escribe qué te pareció, qué faltó o qué está mal. Lo que escribas aquí sale del dispositivo y llega a quien cuida la app.",
@@ -7634,7 +7745,7 @@ const I18N = {
     toast_pessoa_removida: 'Personne retirée',
     toast_pessoa_atual: 'Je prie pour',
     setup_skip_btn: 'Passer', setup_save: 'Sauvegarder',
-    consent_title: 'Confidentialité', consent_text: "Cette app recueille des données d'usage anonymes et, si vous vous inscrivez, votre nom et date de décès sont stockés localement. Conformément au RGPD/LGPD, vous pouvez tout supprimer à tout moment.",
+    consent_title: 'Confidentialité', consent_text: "Cette app compte les Kaddish récités et, si vous touchez « OK, continuer », aussi combien de fois cet appareil ouvre l'app — avec un numéro tiré au sort sur l'appareil, sans votre nom. Si vous vous inscrivez, le nom et la date de décès restent seulement sur cet appareil. Conformément au RGPD/LGPD, vous pouvez tout supprimer à tout moment.",
     consent_decline: 'Essentiel uniquement', consent_accept: 'OK, continuer',
     opiniao_title: "Votre avis",
     opiniao_intro: "Dites ce que vous en avez pensé, ce qui manquait ou ce qui ne va pas. Ce que vous écrivez ici quitte l'appareil et parvient à celui qui s'occupe de l'app.",
@@ -7736,7 +7847,7 @@ const I18N = {
     toast_pessoa_removida: 'Persona rimossa',
     toast_pessoa_atual: 'Sto pregando per',
     setup_skip_btn: 'Salta', setup_save: 'Salva',
-    consent_title: 'Privacy', consent_text: 'Questa app raccoglie dati d\'uso anonimi e, se ti registri, il tuo nome e la data del decesso restano salvati solo sul tuo dispositivo. In base al GDPR puoi cancellare tutto in qualsiasi momento.',
+    consent_title: 'Privacy', consent_text: 'Questa app conta i Kaddish recitati e, se tocchi «OK, continua», anche quante volte questo dispositivo apre l\'app — con un numero estratto a sorte sul dispositivo, senza il tuo nome. Se ti registri, il nome e la data del decesso restano solo su questo dispositivo. In base al GDPR puoi cancellare tutto in qualsiasi momento.',
     consent_decline: 'Solo l\'essenziale', consent_accept: 'OK, continua',
     opiniao_title: "La tua opinione",
     opiniao_intro: "Scrivi che cosa ne pensi, che cosa manca o che cosa non va. Quello che scrivi qui esce dal dispositivo e arriva a chi cura l'app.",
@@ -7838,7 +7949,7 @@ const I18N = {
     toast_pessoa_removida: 'Person entfernt',
     toast_pessoa_atual: 'Ich bete für',
     setup_skip_btn: 'Überspringen', setup_save: 'Speichern',
-    consent_title: 'Datenschutz', consent_text: 'Diese App erfasst anonyme Nutzungsdaten. Wenn Sie sich eintragen, bleiben Name und Sterbedatum nur auf Ihrem Gerät gespeichert. Gemäß DSGVO können Sie jederzeit alles löschen.',
+    consent_title: 'Datenschutz', consent_text: 'Diese App zählt die gesprochenen Kaddisch und, wenn Sie „OK, weiter“ tippen, auch wie oft dieses Gerät die App öffnet — mit einer auf dem Gerät ausgelosten Nummer, ohne Ihren Namen. Wenn Sie sich eintragen, bleiben Name und Sterbedatum nur auf diesem Gerät. Gemäß DSGVO können Sie jederzeit alles löschen.',
     consent_decline: 'Nur das Nötigste', consent_accept: 'OK, weiter',
     opiniao_title: "Ihre Meinung",
     opiniao_intro: "Schreiben Sie, was Sie denken, was fehlt oder was falsch ist. Was Sie hier schreiben, verlässt das Gerät und geht an denjenigen, der die App betreut.",
@@ -7940,7 +8051,7 @@ const I18N = {
     toast_pessoa_removida: 'Человек удалён',
     toast_pessoa_atual: 'Молюсь за',
     setup_skip_btn: 'Пропустить', setup_save: 'Сохранить',
-    consent_title: 'Конфиденциальность', consent_text: 'Приложение собирает анонимные данные использования. Если вы зарегистрируетесь, ваше имя и дата хранятся локально. По LGPD/GDPR, можно удалить всё в любой момент.',
+    consent_title: 'Конфиденциальность', consent_text: 'Приложение считает прочитанные Кадиши, а если вы нажмёте «OK, продолжить», — и сколько раз это устройство открывает приложение, по случайному номеру, созданному на устройстве, без вашего имени. Если вы зарегистрируетесь, имя и дата остаются только на этом устройстве. По LGPD/GDPR можно удалить всё в любой момент.',
     consent_decline: 'Только необходимое', consent_accept: 'OK, продолжить',
     opiniao_title: "Ваше мнение",
     opiniao_intro: "Напишите, что вы думаете, чего не хватает или что не так. То, что вы напишете здесь, покидает устройство и попадает к тому, кто занимается приложением.",
@@ -8042,7 +8153,7 @@ const I18N = {
     toast_pessoa_removida: 'האדם הוסר',
     toast_pessoa_atual: 'מתפלל עבור',
     setup_skip_btn: 'דלג', setup_save: 'שמור',
-    consent_title: 'פרטיות', consent_text: 'אפליקציה זו אוספת נתוני שימוש אנונימיים. אם תירשם, השם והתאריך נשמרים מקומית. ע"פ LGPD/GDPR ניתן למחוק הכל בכל זמן.',
+    consent_title: 'פרטיות', consent_text: 'האפליקציה סופרת את הקדישים שנאמרו, ואם תלחצו „אישור, המשך”, גם כמה פעמים המכשיר הזה פותח אותה — לפי מספר אקראי שנוצר במכשיר, בלי שמכם. אם תירשמו, השם והתאריך נשמרים רק במכשיר הזה. ע"פ LGPD/GDPR ניתן למחוק הכל בכל זמן.',
     consent_decline: 'רק חיוני', consent_accept: 'אישור, המשך',
     opiniao_title: "דעתך",
     opiniao_intro: "כתבו מה חשבתם, מה חסר או מה לא תקין. מה שתכתבו כאן יוצא מהמכשיר ומגיע למי שמטפל באפליקציה.",
@@ -8464,6 +8575,15 @@ function desenharSobre() {
     h += `<div class="info-h">${sec.h}</div>`;
     for (const p of sec.ps) h += `<div class="info-p">${p}</div>`;
   }
+  // 02/12 — o trecho "Dedicatoria" fecha esta tela (v75). Mesma tabela da
+  // linha do fim do Kadish: uma conta so para o nome.
+  const da = DEDICATORIA_APP[state.lang] || DEDICATORIA_APP.pt;
+  h += `<div class="info-h">${escDA(da.h)}</div>` +
+       `<div class="info-p" id="sobreDedicatoriaApp">` +
+       (state.lang === 'he'
+         ? `${escDA(da.p)} ${escDA(DEDICATORIA_APP_HEB)} <strong>${nomeDaDedicatoriaApp('he')}</strong>`
+         : `<span class="da-heb">${escDA(DEDICATORIA_APP_HEB)}</span><br>${escDA(da.p)} <strong>${nomeDaDedicatoriaApp(state.lang)}</strong>`) +
+       `</div>`;
   alvo.innerHTML = h;
   const nota = document.getElementById('infoNota');
   if (nota) nota.textContent = s.nota;
@@ -8484,6 +8604,7 @@ function applyLanguage(lang) {
   applyI18n(lang);
   if (typeof atualizarDedicatoria === 'function') atualizarDedicatoria();
   if (typeof desenharSobre === 'function') desenharSobre();
+  if (typeof pintarDedicatoriaApp === 'function') pintarDedicatoriaApp();
   if (window.SYNC) window.SYNC.trocarLingua(lang);
   rerenderVerseText();
   // Re-apply Kadish type so the size label (pequeno/grande/short/long...) translates
@@ -9410,7 +9531,13 @@ function showConsentIfNeeded() {
 document.getElementById('consentAccept').addEventListener('click', () => {
   localStorage.setItem('tefila_consent', 'full');
   document.getElementById('consentBanner').classList.remove('show');
+  // v76 — na primeira vez o aceite chega DEPOIS do carregamento; sem esta
+  // linha a primeira abertura de quem aceitou nunca contaria.
+  try { if (window.Contador && Contador.abriu) Contador.abriu(); } catch (e) {}
 });
+// v76 — uma abertura por carregamento, so para quem ja aceitou (o Contador
+// pergunta). Falha calada: o contador nunca pode atrapalhar quem reza.
+try { if (window.Contador && Contador.abriu) Contador.abriu(); } catch (e) {}
 document.getElementById('consentDecline').addEventListener('click', () => {
   localStorage.setItem('tefila_consent', 'minimal');
   document.getElementById('consentBanner').classList.remove('show');
@@ -11019,6 +11146,341 @@ loadFromStorage().catch(e => console.warn('Storage init:', e));
     }
   } catch (e) {}
   setTimeout(mostrar, ESPERA);
+})();
+</script>
+
+<!-- ============================================================
+     v77 — OUVIR E COMPARAR (02/12). Pedido dele: "a pessoa grava um verso
+     e ouve o Rabino e a si mesma em seguida, verso a verso". O app NAO da
+     nota — so toca as duas vozes, uma depois da outra.
+
+     ESCONDIDO: so aparece com ?pratica no endereco, ate ele aprovar.
+
+     Nao toca no modulo SYNC (a trava-sincronia fica verde): so LE dele o
+     que ele ja oferece por fora — os passos do treino (SYNC.passos) e em que
+     verso a voz esta (SYNC.espiar). O audio do Rabino toca num elemento
+     PROPRIO, nunca no #audioPlayer da reza.
+
+     A gravacao fica so na memoria deste aparelho e some ao fechar a tela.
+     Nada sai do aparelho e nada e guardado.
+     ============================================================ -->
+<script>
+(function () {
+  if (!new URLSearchParams(location.search).has('pratica')) return;
+  document.body.classList.add('pratica-ligada');
+
+  const TXT = {
+    pt: { abrir: 'Gravar e comparar', titulo: 'Ouvir e comparar',
+          ajuda: 'Ouça o Rabino, grave a sua voz dizendo a mesma frase e compare. A gravação fica só neste aparelho e some ao sair desta tela.',
+          frase: 'Frase {n} de {t}', rabino: '▶ Ouvir o Rabino', gravar: '● Gravar a minha voz', parar: '■ Parar',
+          eu: '▶ Ouvir a minha voz', osdois: '▶ Rabino, depois eu', voltar: 'Voltar ao Treino',
+          gravando: 'Gravando… toque em Parar ao terminar.', pronto: 'Gravado. Agora compare.',
+          semmic: 'Sem acesso ao microfone. Permita o microfone para este site nos ajustes do navegador.',
+          tocando: 'Tocando…', anterior: 'Frase anterior', seguinte: 'Próxima frase' },
+    en: { abrir: 'Record and compare', titulo: 'Listen and compare',
+          ajuda: 'Listen to the Rabbi, record yourself saying the same phrase and compare. The recording stays only on this device and is gone when you leave this screen.',
+          frase: 'Phrase {n} of {t}', rabino: '▶ Hear the Rabbi', gravar: '● Record my voice', parar: '■ Stop',
+          eu: '▶ Hear my voice', osdois: '▶ Rabbi, then me', voltar: 'Back to Practice',
+          gravando: 'Recording… tap Stop when you finish.', pronto: 'Recorded. Now compare.',
+          semmic: 'No microphone access. Allow the microphone for this site in your browser settings.',
+          tocando: 'Playing…', anterior: 'Previous phrase', seguinte: 'Next phrase' },
+    es: { abrir: 'Grabar y comparar', titulo: 'Escuchar y comparar',
+          ajuda: 'Escucha al Rabino, graba tu voz diciendo la misma frase y compara. La grabación queda solo en este dispositivo y desaparece al salir de esta pantalla.',
+          frase: 'Frase {n} de {t}', rabino: '▶ Escuchar al Rabino', gravar: '● Grabar mi voz', parar: '■ Parar',
+          eu: '▶ Escuchar mi voz', osdois: '▶ Rabino, luego yo', voltar: 'Volver al Entrenamiento',
+          gravando: 'Grabando… toca Parar al terminar.', pronto: 'Grabado. Ahora compara.',
+          semmic: 'Sin acceso al micrófono. Permite el micrófono para este sitio en los ajustes del navegador.',
+          tocando: 'Reproduciendo…', anterior: 'Frase anterior', seguinte: 'Frase siguiente' },
+    fr: { abrir: 'Enregistrer et comparer', titulo: 'Écouter et comparer',
+          ajuda: "Écoutez le Rabbin, enregistrez votre voix en disant la même phrase et comparez. L'enregistrement reste seulement sur cet appareil et disparaît quand vous quittez cet écran.",
+          frase: 'Phrase {n} sur {t}', rabino: '▶ Écouter le Rabbin', gravar: '● Enregistrer ma voix', parar: '■ Arrêter',
+          eu: '▶ Écouter ma voix', osdois: '▶ Le Rabbin, puis moi', voltar: "Retour à l'entraînement",
+          gravando: 'Enregistrement… touchez Arrêter à la fin.', pronto: 'Enregistré. Comparez maintenant.',
+          semmic: "Pas d'accès au micro. Autorisez le micro pour ce site dans les réglages du navigateur.",
+          tocando: 'Lecture…', anterior: 'Phrase précédente', seguinte: 'Phrase suivante' },
+    it: { abrir: 'Registra e confronta', titulo: 'Ascolta e confronta',
+          ajuda: 'Ascolta il Rabbino, registra la tua voce mentre dici la stessa frase e confronta. La registrazione resta solo su questo dispositivo e sparisce quando esci da questa schermata.',
+          frase: 'Frase {n} di {t}', rabino: '▶ Ascolta il Rabbino', gravar: '● Registra la mia voce', parar: '■ Ferma',
+          eu: '▶ Ascolta la mia voce', osdois: '▶ Rabbino, poi io', voltar: "Torna all'allenamento",
+          gravando: 'Registrazione… tocca Ferma quando hai finito.', pronto: 'Registrato. Ora confronta.',
+          semmic: 'Nessun accesso al microfono. Consenti il microfono per questo sito nelle impostazioni del browser.',
+          tocando: 'In riproduzione…', anterior: 'Frase precedente', seguinte: 'Frase successiva' },
+    de: { abrir: 'Aufnehmen und vergleichen', titulo: 'Anhören und vergleichen',
+          ajuda: 'Hören Sie den Rabbiner, nehmen Sie sich beim Sprechen desselben Satzes auf und vergleichen Sie. Die Aufnahme bleibt nur auf diesem Gerät und verschwindet, wenn Sie diese Seite verlassen.',
+          frase: 'Satz {n} von {t}', rabino: '▶ Rabbiner anhören', gravar: '● Meine Stimme aufnehmen', parar: '■ Stopp',
+          eu: '▶ Meine Stimme anhören', osdois: '▶ Rabbiner, dann ich', voltar: 'Zurück zum Üben',
+          gravando: 'Aufnahme… tippen Sie am Ende auf Stopp.', pronto: 'Aufgenommen. Jetzt vergleichen.',
+          semmic: 'Kein Zugriff auf das Mikrofon. Erlauben Sie das Mikrofon für diese Seite in den Browser-Einstellungen.',
+          tocando: 'Wiedergabe…', anterior: 'Vorheriger Satz', seguinte: 'Nächster Satz' },
+    ru: { abrir: 'Записать и сравнить', titulo: 'Слушать и сравнивать',
+          ajuda: 'Послушайте раввина, запишите, как вы произносите ту же фразу, и сравните. Запись остаётся только на этом устройстве и исчезает, когда вы уходите с этого экрана.',
+          frase: 'Фраза {n} из {t}', rabino: '▶ Слушать раввина', gravar: '● Записать мой голос', parar: '■ Стоп',
+          eu: '▶ Слушать мой голос', osdois: '▶ Раввин, потом я', voltar: 'Назад к тренировке',
+          gravando: 'Идёт запись… нажмите «Стоп», когда закончите.', pronto: 'Записано. Теперь сравните.',
+          semmic: 'Нет доступа к микрофону. Разрешите микрофон для этого сайта в настройках браузера.',
+          tocando: 'Воспроизведение…', anterior: 'Предыдущая фраза', seguinte: 'Следующая фраза' },
+    he: { abrir: 'הקלטה והשוואה', titulo: 'האזנה והשוואה',
+          ajuda: 'הקשיבו לרב, הקליטו את עצמכם אומרים את אותו המשפט והשוו. ההקלטה נשארת רק במכשיר הזה ונמחקת כשיוצאים מהמסך.',
+          frase: 'משפט {n} מתוך {t}', rabino: '▶ להאזין לרב', gravar: '● להקליט את קולי', parar: '■ עצור',
+          eu: '▶ להאזין לקולי', osdois: '▶ הרב, ואחריו אני', voltar: 'חזרה לאימון',
+          gravando: 'מקליט… לחצו על עצור בסיום.', pronto: 'הוקלט. עכשיו השוו.',
+          semmic: 'אין גישה למיקרופון. אפשרו את המיקרופון לאתר הזה בהגדרות הדפדפן.',
+          tocando: 'מנגן…', anterior: 'המשפט הקודם', seguinte: 'המשפט הבא' },
+  };
+  const T = (k) => {
+    const lg = (typeof state !== 'undefined' && state.lang) || 'pt';
+    return (TXT[lg] && TXT[lg][k]) || TXT.pt[k];
+  };
+
+  // ---- a tela ----
+  const tela = document.createElement('section');
+  tela.className = 'pratica-tela';
+  tela.id = 'praticaTela';
+  tela.setAttribute('aria-labelledby', 'praticaTitulo');
+  tela.innerHTML =
+    '<h2 id="praticaTitulo"></h2>' +
+    '<p class="pratica-ajuda" id="praticaAjuda"></p>' +
+    '<div class="pratica-nav"><button type="button" id="praticaAnt">‹</button>' +
+    '<span id="praticaFrase"></span><button type="button" id="praticaSeg">›</button></div>' +
+    '<div class="pratica-heb" id="praticaHeb"></div>' +
+    '<div class="pratica-tl" id="praticaTl"></div>' +
+    '<div class="pratica-botoes">' +
+    '<button type="button" id="praticaRabino"></button>' +
+    '<button type="button" class="pratica-gravar" id="praticaGravar"></button>' +
+    '<button type="button" id="praticaEu" disabled></button>' +
+    '<button type="button" id="praticaOsDois" disabled></button>' +
+    '</div>' +
+    '<p class="pratica-estado" id="praticaEstado" aria-live="polite"></p>' +
+    '<button type="button" class="pratica-voltar" id="praticaVoltar"></button>';
+  document.body.appendChild(tela);
+  const $ = (id) => document.getElementById(id);
+
+  // ---- as frases: os mesmos passos que o Treino usa, um por verso ----
+  // SYNC.passos() ja traz `parar` (o fim da VOZ, de fim-da-voz.json): tocar o
+  // Rabino ate ali nao deixa escapar o comeco da frase seguinte (o "bea").
+  function frases() {
+    const ps = (window.SYNC && SYNC.passos) ? SYNC.passos() : [];
+    const porVerso = new Map();
+    for (const p of ps) {
+      const fim = (typeof p.parar === 'number') ? p.parar : p.end;
+      const f = porVerso.get(p.k);
+      if (!f) porVerso.set(p.k, { k: p.k, start: p.start, end: fim });
+      else { f.start = Math.min(f.start, p.start); f.end = Math.max(f.end, fim); }
+    }
+    return [...porVerso.values()].sort((a, b) => a.k - b.k);
+  }
+
+  let lista = [], atual = 0, gravacao = null, urlGravacao = null;
+  let gravador = null, fluxo = null, pedaco = [];
+  const som = new Audio();       // UM elemento para as duas vozes: no iOS, um
+  som.preload = 'auto';          // elemento destravado por um toque continua
+  let prazo = null, depois = null; // destravado — "Rabino, depois eu" precisa.
+
+  function estado(t) { $('praticaEstado').textContent = t || ''; }
+
+  function pintar() {
+    $('praticaTitulo').textContent = T('titulo');
+    $('praticaAjuda').textContent = T('ajuda');
+    $('praticaRabino').textContent = T('rabino');
+    $('praticaGravar').textContent = gravador ? T('parar') : T('gravar');
+    $('praticaGravar').classList.toggle('gravando', !!gravador);
+    $('praticaEu').textContent = T('eu');
+    $('praticaOsDois').textContent = T('osdois');
+    $('praticaVoltar').textContent = T('voltar');
+    $('praticaAnt').setAttribute('aria-label', T('anterior'));
+    $('praticaSeg').setAttribute('aria-label', T('seguinte'));
+    $('praticaAbrirTxt').textContent = T('abrir');
+    const f = lista[atual];
+    $('praticaFrase').textContent = T('frase').replace('{n}', atual + 1).replace('{t}', lista.length);
+    $('praticaAnt').disabled = atual <= 0 || !!gravador;
+    $('praticaSeg').disabled = atual >= lista.length - 1 || !!gravador;
+    const v = f && typeof verses !== 'undefined' ? verses[f.k] : null;
+    $('praticaHeb').textContent = v ? v.hebrew.join(' ') : '';
+    const lg = (typeof state !== 'undefined' && state.lang) || 'pt';
+    const tl = v && v.translit ? (v.translit[lg] || v.translit.pt || []) : [];
+    $('praticaTl').textContent = tl.join(' ');
+    $('praticaTl').style.display = tl.length ? '' : 'none';
+    $('praticaEu').disabled = !gravacao || !!gravador;
+    $('praticaOsDois').disabled = !gravacao || !!gravador;
+    $('praticaRabino').disabled = !!gravador;
+  }
+
+  function pararSom() {
+    clearTimeout(prazo); prazo = null; depois = null;
+    som.onended = null; som.ontimeupdate = null;
+    try { som.pause(); } catch (e) {}
+  }
+
+  function esquecerGravacao() {
+    if (urlGravacao) URL.revokeObjectURL(urlGravacao);
+    gravacao = null; urlGravacao = null;
+  }
+
+  function srcDoRabino() {
+    const a = document.getElementById('audioPlayer');
+    return a ? (a.currentSrc || a.src) : '';
+  }
+
+  function quandoPronto(fn) {
+    if (som.readyState >= 1) { fn(); return; }
+    som.addEventListener('loadedmetadata', fn, { once: true });
+  }
+
+  // O Rabino toca do comeco da frase ate o fim da VOZ dela. O fim e AGENDADO
+  // por relogio de parede depois que o som comeca (o relogio do audio no iOS
+  // salta de 250 em 250 ms — a licao de 28/08).
+  function tocarRabino(entao) {
+    const f = lista[atual];
+    if (!f) return;
+    pararSom();
+    const src = srcDoRabino();
+    if (!src) return;
+    const vel = (typeof state !== 'undefined' && state.speed) || 1;
+    if (som.dataset.qual !== 'rabino' || som.src !== src) { som.src = src; som.dataset.qual = 'rabino'; }
+    depois = entao || null;
+    estado(T('tocando'));
+    quandoPronto(() => {
+      som.playbackRate = vel;
+      som.currentTime = f.start;
+      // +150 ms: depois do fim da voz ha 320 a 760 ms de silencio ate a frase
+      // seguinte (medido nas 153 fronteiras), entao a folga nao deixa escapar
+      // nada e nao corta a ultima silaba.
+      const FOLGA = 0.15;
+      const acabar = () => {
+        clearTimeout(prazo); prazo = null; som.ontimeupdate = null;
+        try { som.pause(); } catch (e) {}
+        const fn = depois; depois = null; estado('');
+        if (fn) setTimeout(fn, 500);
+      };
+      // Quando o prazo vence, confere no relogio do audio: se o som engasgou
+      // (rede lenta), ainda falta frase — arma de novo para o que falta, em vez
+      // de cortar a frase no meio.
+      const armar = (seg) => {
+        clearTimeout(prazo);
+        prazo = setTimeout(() => {
+          const falta = f.end - som.currentTime;
+          if (falta > 0.3 && !som.paused) armar(falta + FOLGA); else acabar();
+        }, Math.max(0.05, seg / vel) * 1000);
+      };
+      som.ontimeupdate = () => { if (som.currentTime >= f.end + FOLGA) acabar(); };
+      const p = som.play();
+      som.addEventListener('playing', () => armar(f.end - som.currentTime + FOLGA), { once: true });
+      if (p && p.catch) p.catch(() => estado(''));
+    });
+  }
+
+  function tocarEu() {
+    if (!urlGravacao) return;
+    pararSom();
+    som.src = urlGravacao; som.dataset.qual = 'eu';
+    som.playbackRate = 1;
+    estado(T('tocando'));
+    som.onended = () => estado('');
+    const p = som.play();
+    if (p && p.catch) p.catch(() => estado(''));
+  }
+
+  function tipoDeGravacao() {
+    if (typeof MediaRecorder === 'undefined' || !MediaRecorder.isTypeSupported) return '';
+    // O iPhone grava mp4; o Chrome, webm. Antes, o codigo antigo carimbava
+    // 'audio/webm' em tudo — e o iPhone nao toca um mp4 chamado de webm.
+    for (const t of ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus']) {
+      if (MediaRecorder.isTypeSupported(t)) return t;
+    }
+    return '';
+  }
+
+  async function alternarGravacao() {
+    if (gravador) { try { gravador.stop(); } catch (e) {} return; }
+    pararSom();
+    try {
+      fluxo = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch (e) { estado(T('semmic')); return; }
+    const tipo = tipoDeGravacao();
+    try {
+      gravador = tipo ? new MediaRecorder(fluxo, { mimeType: tipo }) : new MediaRecorder(fluxo);
+    } catch (e) {
+      fluxo.getTracks().forEach(t => t.stop()); fluxo = null; estado(T('semmic')); return;
+    }
+    pedaco = [];
+    gravador.ondataavailable = (e) => { if (e.data && e.data.size > 0) pedaco.push(e.data); };
+    gravador.onstop = () => {
+      const tipoFinal = (gravador && gravador.mimeType) || tipo || 'audio/mp4';
+      // Soltar o microfone JA: com ele aberto o iPhone toca baixinho, pelo
+      // alto-falante de ouvido.
+      if (fluxo) fluxo.getTracks().forEach(t => t.stop());
+      fluxo = null; gravador = null;
+      esquecerGravacao();
+      if (pedaco.length) {
+        gravacao = new Blob(pedaco, { type: tipoFinal });
+        urlGravacao = URL.createObjectURL(gravacao);
+        estado(T('pronto'));
+      } else estado('');
+      pedaco = [];
+      pintar();
+    };
+    gravador.start();
+    estado(T('gravando'));
+    pintar();
+  }
+
+  function irPara(i) {
+    if (gravador || i < 0 || i >= lista.length) return;
+    pararSom(); esquecerGravacao(); estado('');
+    atual = i; pintar();
+  }
+
+  function abrir() {
+    lista = frases();
+    if (!lista.length) return;
+    // a frase onde a voz da reza esta agora; sem isso, a primeira
+    let k = 0;
+    try {
+      const e = SYNC.espiar();
+      k = e.acesoVerso >= 0 ? e.acesoVerso : (e.versoAnterior >= 0 ? e.versoAnterior : 0);
+    } catch (e) {}
+    atual = Math.max(0, lista.findIndex(f => f.k === k));
+    if (typeof state !== 'undefined' && state.isPlaying && typeof pause === 'function') pause();
+    esquecerGravacao(); estado('');
+    document.body.classList.add('pratica-aberta');
+    pintar();
+    tela.scrollTop = 0;
+  }
+
+  function fechar() {
+    if (!document.body.classList.contains('pratica-aberta')) return;
+    if (gravador) { try { gravador.onstop = null; gravador.stop(); } catch (e) {} gravador = null; }
+    if (fluxo) { fluxo.getTracks().forEach(t => t.stop()); fluxo = null; }
+    pararSom(); esquecerGravacao(); estado('');
+    document.body.classList.remove('pratica-aberta');
+  }
+
+  $('praticaAbrir').addEventListener('click', abrir);
+  $('praticaVoltar').addEventListener('click', fechar);
+  $('praticaAnt').addEventListener('click', () => irPara(atual - 1));
+  $('praticaSeg').addEventListener('click', () => irPara(atual + 1));
+  $('praticaRabino').addEventListener('click', () => tocarRabino());
+  $('praticaGravar').addEventListener('click', alternarGravacao);
+  $('praticaEu').addEventListener('click', tocarEu);
+  $('praticaOsDois').addEventListener('click', () => tocarRabino(tocarEu));
+  // Qualquer destino do menu do pe leva para fora desta tela.
+  const menu = document.getElementById('menuPe');
+  if (menu) menu.addEventListener('click', fechar);
+  // Sair do Treino fecha; trocar de lingua repinta.
+  new MutationObserver(() => {
+    if (!document.body.classList.contains('modo-treino')) fechar();
+  }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  const repintar = () => { if (document.body.classList.contains('pratica-aberta')) pintar(); else $('praticaAbrirTxt').textContent = T('abrir'); };
+  // o rotulo do Treino e traduzido pelo applyI18n: quando ele muda, a lingua mudou
+  const sentinela = document.getElementById('treinoToggle');
+  if (sentinela) new MutationObserver(repintar).observe(sentinela, { childList: true, subtree: true, characterData: true });
+  repintar();
+
+  // para os testes: so leitura
+  window.Pratica = { frases, abrir, fechar, estado: () => ({
+    aberta: document.body.classList.contains('pratica-aberta'), atual, k: lista[atual] && lista[atual].k,
+    gravando: !!gravador, temGravacao: !!gravacao, tipo: gravacao && gravacao.type,
+    tamanho: gravacao ? gravacao.size : 0, qual: som.dataset.qual || '', tempo: som.currentTime, pausado: som.paused }) };
 })();
 </script>
 </body>

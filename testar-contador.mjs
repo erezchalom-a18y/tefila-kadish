@@ -13,7 +13,11 @@
  *   - pedido de fora do app nao soma;
  *   - os totais saem certos, por pais, cidade, lingua, nussach e tipo;
  *   - a tabela das cidades nao tem dia (ver o porque no schema.sql);
- *   - o banco NAO guarda IP, aparelho nem hora.
+ *   - as tabelas das SOMAS nao guardam IP, aparelho nem hora;
+ *   - a tabela dos aparelhos (v76, decisao dele de 02/12) guarda SO o numero
+ *     sorteado, o pais, o primeiro e o ultimo dia e as duas contagens;
+ *   - a lista por aparelho NAO sai sem a chave, com a chave errada, nem
+ *     quando a chave nao foi configurada no Worker.
  *
  * Uso: node testar-contador.mjs
  */
@@ -43,8 +47,8 @@ function bancoDeMentira() {
   };
 }
 
-const pedido = (metodo, corpo, { origem = APP, pais = 'BR', cidade = '' } = {}) => {
-  const r = new Request('https://contador.exemplo/', {
+const pedido = (metodo, corpo, { origem = APP, pais = 'BR', cidade = '', caminho = '/' } = {}) => {
+  const r = new Request('https://contador.exemplo' + caminho, {
     method: metodo,
     headers: origem ? { Origin: origem, 'Content-Type': 'application/json' } : {},
     body: corpo === undefined ? undefined : JSON.stringify(corpo),
@@ -129,7 +133,76 @@ confere('100 ao mesmo tempo dao 100', t2.total === 100, 'deu ' + t2.total);
     JSON.stringify(colCid) === '["pais","cidade","n"]', colCid.join(', '));
 }
 
-// --- o que o banco guarda
+
+// --- O NUMERO DO APARELHO (02/12, v76)
+// Ele: "quantas pessoas acessaram, quantos acessos de cada pessoa" — e escolheu
+// o numero por aparelho. A regra de privacidade mudou POR DECISAO DELE, e estas
+// linhas existem para que a regra NOVA continue verdade: a lista por aparelho
+// so tem o que foi prometido, e so sai com a chave.
+{
+  const CHAVE = 'chave-de-teste-123456';
+  const env4 = { DB: bancoDeMentira(), CHAVE_CONTADOR: CHAVE };
+  const A = 'a1b2c3d4e5f6', B = '0123456789ab';
+  const post = (corpo, op = {}) => worker.fetch(pedido('POST', corpo, op), env4);
+  const kad = (aparelho, op) => post({ nussach: 'chabad', tipo: 'yatom', lingua: 'pt', aparelho }, op);
+  const lista = async (k, e = env4) => worker.fetch(
+    pedido('GET', undefined, { caminho: '/aparelhos' + (k === undefined ? '' : '?k=' + encodeURIComponent(k)) }), e);
+
+  await post({ evento: 'abriu', aparelho: A });
+  await post({ evento: 'abriu', aparelho: A });
+  await post({ evento: 'abriu', aparelho: B }, { pais: 'IL', cidade: 'Jerusalem' });
+  await kad(A); await kad(A); await kad(A);
+  await kad(B, { pais: 'IL' });
+  await kad(undefined);                                  // quem tocou "Apenas o essencial"
+  await kad('NAO-E-UM-NUMERO');                          // formato estranho
+  await post({ evento: 'abriu', aparelho: "x'); DROP TABLE aparelhos;--" });
+  await post({ evento: 'abriu', aparelho: A }, { origem: 'https://site-qualquer.example' });
+  await post({ nussach: 'inventado', tipo: 'yatom', lingua: 'pt', aparelho: B });   // lixo
+
+  const r = await lista(CHAVE);
+  const d = r.ok ? await r.json() : {};
+  confere('com a chave certa a lista sai', r.status === 200, 'status ' + r.status);
+  confere('conta as pessoas (aparelhos diferentes)', d.pessoas === 2, JSON.stringify(d));
+  const linhaA = (d.porAparelho || []).find(l => l[0] === A) || [];
+  const linhaB = (d.porAparelho || []).find(l => l[0] === B) || [];
+  confere('conta os acessos de cada aparelho', linhaA[4] === 2 && linhaB[4] === 1,
+    JSON.stringify(d.porAparelho));
+  confere('conta os Kadishim de cada aparelho', linhaA[5] === 3 && linhaB[5] === 1,
+    JSON.stringify(d.porAparelho));
+  confere('o pais vem junto, sem cidade', linhaB[1] === 'IL' && linhaB.length === 6,
+    JSON.stringify(linhaB));
+  confere('os dias nao tem hora', [linhaA[2], linhaA[3]].every(x => /^\d{4}-\d{2}-\d{2}$/.test(x)),
+    JSON.stringify(linhaA));
+
+  const tot = await (await worker.fetch(pedido('GET'), env4)).json();
+  confere('sem numero de aparelho o Kadish continua no total, e abrir nao conta como Kadish',
+    tot.total === 6, 'total=' + tot.total + ' (4 com aparelho + 1 sem + 1 com numero estranho)');
+  confere('numero estranho, de fora do app ou lixo nao vira aparelho',
+    d.pessoas === 2 && d.aberturas === 3 && d.kadishim === 4, JSON.stringify(d));
+  confere('os totais publicos nao mostram aparelho nenhum',
+    !JSON.stringify(tot).includes(A) && !('porAparelho' in tot) && !('pessoas' in tot),
+    JSON.stringify(tot).slice(0, 200));
+
+  // A PORTA DA LISTA. As quatro maneiras de NAO poder ler.
+  confere('sem chave a lista nao sai', (await lista(undefined)).status === 403);
+  confere('com a chave errada a lista nao sai', (await lista('errada-errada-errada')).status === 403);
+  confere('sem a chave configurada no Worker, nem a "certa" abre',
+    (await lista(CHAVE, { DB: env4.DB })).status === 403);
+  confere('chave curta demais no Worker deixa a porta fechada',
+    (await lista('curta', { DB: env4.DB, CHAVE_CONTADOR: 'curta' })).status === 403);
+
+  const colAp = env4.DB.db.prepare("SELECT name FROM pragma_table_info('aparelhos')").all().map(c => c.name);
+  confere('a tabela dos aparelhos guarda so o que foi prometido',
+    JSON.stringify(colAp) === '["aparelho","pais","primeiro_dia","ultimo_dia","aberturas","kadishim"]',
+    colAp.join(', '));
+  confere('a tabela dos aparelhos NAO tem IP, hora, cidade nem nome',
+    !colAp.some(c => /^(ip|agente|hora|horario|cidade|nome|usuario|user_agent)$/i.test(c)), colAp.join(', '));
+  const colCid4 = env4.DB.db.prepare("SELECT name FROM pragma_table_info('cidades')").all().map(c => c.name);
+  confere('a cidade continua sem aparelho', !colCid4.includes('aparelho'), colCid4.join(', '));
+}
+
+// --- o que as tabelas das SOMAS guardam (continua sem aparelho: o numero do
+// aparelho, desde a v76, mora so na tabela `aparelhos`, testada acima)
 const colunas = env.DB.db.prepare("SELECT name FROM pragma_table_info('contagem')").all().map(c => c.name);
 confere('nao guarda IP, aparelho nem hora',
   !colunas.some(c => /^(ip|agente|aparelho|hora|horario|usuario|nome|sessao|user_agent)$/i.test(c)),
@@ -162,7 +235,9 @@ confere('banco fora do ar: GET devolve erro limpo', gQuebrado.status === 500);
 // sem mensagem de erro nenhuma. Este guarda existe so para isso.
 const semComentario = t => t.replace(/--[^\n]*/g, '').replace(/\s+/g, ' ').trim();
 const guia = readFileSync('contador-cloudflare/COMO-LIGAR.md', 'utf8');
-const noGuia = (guia.match(/```sql\n([\s\S]*?)```/) || [])[1] || '';
+// \r?\n: no Windows o git entrega o arquivo com CRLF, e a busca so por \n
+// nao achava o bloco — o guarda ficava VERMELHO com os dois arquivos iguais.
+const noGuia = (guia.match(/```sql\r?\n([\s\S]*?)```/) || [])[1] || '';
 confere('o SQL do passo a passo e o mesmo do schema.sql',
   semComentario(noGuia) === semComentario(readFileSync('contador-cloudflare/schema.sql', 'utf8')),
   'o COMO-LIGAR.md e o schema.sql sairam de sincronia');
