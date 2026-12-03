@@ -2374,45 +2374,65 @@
   .dedicatoria-app .da-nome { font-style: italic; }
   body.modo-treino .dedicatoria-app { display: none; }
 
-  /* v77 — OUVIR E COMPARAR (escondido: so com ?pratica no endereco).
-     A linha aparece so no Treino; o painel e uma tela, como as outras, entre
-     o cabecalho e o menu do pe, e abaixo do menu (310 < 320). */
-  .pratica-linha { display: none; justify-content: center; margin-top: 7px; }
-  body.modo-treino.pratica-ligada .pratica-linha { display: flex; }
-  .pratica-abrir {
-    font: inherit; font-size: 14px; padding: 7px 16px; min-height: 34px;
-    border-radius: 999px; border: 1px solid var(--brass); background: transparent;
-    color: var(--text, #2a2016); cursor: pointer;
-  }
-  .pratica-tela {
-    display: none; position: fixed; left: 0; right: 0;
-    top: var(--topo, 0px); bottom: var(--pe-menu, 52px); z-index: 310;
-    background: var(--bg-leitura, var(--bg)); overflow-y: auto;
-    padding: 18px 16px 24px; text-align: center;
-  }
-  body.pratica-aberta .pratica-tela { display: block; }
-  .pratica-tela h2 { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 500;
-    font-size: 24px; margin: 0 0 4px; color: var(--text, #2a2016); }
-  .pratica-ajuda { font-size: 14px; color: var(--text-soft, #4d3d2d); max-width: 30em;
-    margin: 0 auto 14px; line-height: 1.5; }
-  .pratica-nav { display: flex; align-items: center; justify-content: center; gap: 14px;
-    margin: 6px 0 10px; font-size: 15px; color: var(--text-soft, #4d3d2d); }
-  .pratica-nav button { font: inherit; font-size: 20px; width: 44px; height: 44px; border-radius: 50%;
-    border: 1px solid var(--brass); background: transparent; color: var(--text, #2a2016); cursor: pointer; }
+  /* v78 — O TREINO UNICO (escondido: so com ?pratica no endereco).
+     Ele, olhando as duas barras: "esta ficando confuso, muitas opcoes de
+     treino, como podemos colocar o treino todo numa unica tela". Com ?pratica,
+     a barra do Treino INTEIRA e trocada por uma so: Treino ✕ · ‹ Frase › · ⚙,
+     e duas acoes grandes — Ouvir o Rabino e Gravar. A segunda linha (Minha voz
+     · Comparar) so aparece depois de gravar. O que se escolhe uma vez
+     (velocidade, repeticoes, ordem, seguir sozinho) mora no ⚙. */
+  .pratica-barra { display: none; }
+  body.pratica-aberta .pratica-barra { display: block; }
+  body.pratica-aberta .audio-bar .progress,
+  body.pratica-aberta .audio-bar-top,
+  body.pratica-aberta .audio-controls,
+  body.pratica-aberta .treino-repeticao { display: none !important; }
+  .pb-topo { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 2px 0 8px; }
+  .pratica-sair { font: inherit; font-size: 14px; min-height: 36px; padding: 6px 14px; border-radius: 999px;
+    border: none; background: var(--brass); color: #fff; cursor: pointer; white-space: nowrap; }
+  .pratica-nav { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--text-soft, #4d3d2d); white-space: nowrap; }
+  .pratica-nav button, .pratica-eng { font: inherit; font-size: 18px; width: 36px; height: 36px; border-radius: 50%;
+    border: 1px solid var(--brass); background: transparent; color: var(--text, #2a2016); cursor: pointer; padding: 0;
+    display: inline-flex; align-items: center; justify-content: center; }
+  .pratica-eng svg { width: 19px; height: 19px; }
+  .pratica-eng[aria-expanded="true"] { background: var(--brass); color: #fff; }
   .pratica-nav button:disabled { opacity: .3; cursor: default; }
-  .pratica-heb { font-family: 'Frank Ruhl Libre', serif; font-size: 26px; direction: rtl;
-    unicode-bidi: isolate; line-height: 1.5; margin: 6px auto; max-width: 30em; color: var(--text, #2a2016); }
-  .pratica-tl { font-style: italic; font-size: 19px; line-height: 1.5; margin: 0 auto 16px;
-    max-width: 30em; color: var(--text, #2a2016); }
-  .pratica-botoes { display: flex; flex-direction: column; gap: 10px; max-width: 340px; margin: 0 auto; }
-  .pratica-botoes button { font: inherit; font-size: 17px; min-height: 50px; border-radius: 14px;
-    border: 1px solid var(--brass); background: var(--bg, #f4ede0); color: var(--text, #2a2016); cursor: pointer; }
-  .pratica-botoes button:disabled { opacity: .35; cursor: default; }
-  .pratica-botoes .pratica-gravar { background: #b3261e; border-color: #b3261e; color: #fff; }
-  .pratica-botoes .pratica-gravar.gravando { background: #fff; color: #b3261e; }
-  .pratica-estado { min-height: 1.5em; margin: 12px auto 0; font-size: 14px; color: var(--text-soft, #4d3d2d); }
-  .pratica-voltar { margin-top: 18px; font: inherit; font-size: 15px; background: none; border: none;
-    color: var(--text-soft, #4d3d2d); text-decoration: underline; cursor: pointer; min-height: 40px; }
+  .pb-ajustes { display: none; margin: 2px 0 10px; padding: 10px 10px 4px; border-radius: 12px;
+    background: var(--bg, #f4ede0); border: 1px solid rgba(176, 141, 87, .35); }
+  .pb-ajustes.aberto { display: block; }
+  .pb-aj-linha { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .pb-aj-rotulo { font-size: 13px; color: var(--text-soft, #4d3d2d); white-space: nowrap; }
+  .pb-seg { display: inline-flex; border: 1px solid var(--brass); border-radius: 999px; overflow: hidden; flex-shrink: 0; }
+  .pb-seg button { font: inherit; font-size: 13px; min-height: 32px; min-width: 40px; padding: 4px 10px; border: none;
+    background: transparent; color: var(--text, #2a2016); cursor: pointer; }
+  .pb-seg button.ativo { background: var(--brass); color: #fff; }
+  .pb-botoes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .pb-botoes button { font: inherit; font-size: 16px; min-height: 48px; padding: 4px 8px; border-radius: 12px;
+    border: 1px solid var(--brass); background: var(--bg, #f4ede0); color: var(--text, #2a2016); cursor: pointer; line-height: 1.2; }
+  .pb-botoes .pratica-ouvir { background: var(--brass); border-color: var(--brass); color: #fff; }
+  .pb-botoes .pratica-gravar { background: #b3261e; border-color: #b3261e; color: #fff; }
+  .pb-botoes .pratica-gravar.gravando, .pb-botoes .pratica-ouvir.tocando { background: #fff; }
+  .pb-botoes .pratica-gravar.gravando { color: #b3261e; }
+  .pb-botoes .pratica-ouvir.tocando { color: var(--text, #2a2016); }
+  /* depois de gravar, o lugar do "Ouvir" passa a ser o "Rabino e eu" */
+  .pb-botoes .pb-depois { display: none; }
+  .pb-botoes.tem-gravacao .pb-depois { display: block; }
+  .pb-botoes.tem-gravacao #praticaOuvir { display: none; }
+  .pratica-x { font-size: 16px; }
+  .pb-dica { margin: 0 0 8px; font-size: 13.5px; line-height: 1.4; color: var(--text, #2a2016); }
+  .pb-dica-eng { display: inline-flex; vertical-align: -3px; margin: 0 2px; }
+  .pb-dica-eng svg { width: 16px; height: 16px; }
+  .pb-privado { margin: 2px 0 4px; font-size: 12.5px; text-align: center; color: var(--text-soft, #4d3d2d); }
+  .pb-botoes button:disabled { opacity: .35; cursor: default; }
+  .pratica-estado { min-height: 1.3em; margin: 6px 0 0; font-size: 13px; text-align: center; color: var(--text-soft, #4d3d2d); }
+  body.pratica-aberta .verse.pratica-frase { background: rgba(176, 141, 87, .16); border-radius: 14px;
+    box-shadow: 0 0 0 6px rgba(176, 141, 87, .16); }
+  /* o destaque da reza (onde a agulha dela parou) nao e desta barra: aqui so
+     acende a palavra que o Rabino DESTA barra esta dizendo */
+  body.pratica-aberta #main .word.active, body.pratica-aberta #main .twrd.active {
+    background: none; box-shadow: none; animation: none; }
+  body.pratica-aberta .word.pratica-palavra, body.pratica-aberta .twrd.pratica-palavra {
+    background: var(--gold-glow); border-radius: 6px; }
 
   /* As caixinhas dos avisos do calendario (11/09). Cada linha e um alvo de
      toque inteiro — o dedo acerta o rotulo, nao so o quadradinho. */
@@ -3256,7 +3276,7 @@
 //
 // A trava do sessionStorage existe para nao entrar em laco de recarga se algum
 // dia os dois numeros discordarem por engano.
-const VERSAO = '2026-12-02 · 77';
+const VERSAO = '2026-12-02 · 78';
 // Escreve a versao nos DOIS lugares a partir da mesma constante — no alto da
 // tela e nos Ajustes. Escrever a mao nos dois ja fez os dois discordarem.
 document.addEventListener('DOMContentLoaded', () => {
@@ -3735,10 +3755,6 @@ document.addEventListener('DOMContentLoaded', () => {
       <button class="active" data-rep="3">3×</button>
       <button data-rep="5">5×</button>
     </div>
-  </div>
-  <!-- v77 — Ouvir e comparar. Escondido: so existe com ?pratica no endereco. -->
-  <div class="pratica-linha" id="praticaLinha">
-    <button class="pratica-abrir" id="praticaAbrir" type="button">🎙 <span id="praticaAbrirTxt">Gravar e comparar</span></button>
   </div>
 </div>
 
@@ -11150,19 +11166,33 @@ loadFromStorage().catch(e => console.warn('Storage init:', e));
 </script>
 
 <!-- ============================================================
-     v77 — OUVIR E COMPARAR (02/12). Pedido dele: "a pessoa grava um verso
-     e ouve o Rabino e a si mesma em seguida, verso a verso". O app NAO da
-     nota — so toca as duas vozes, uma depois da outra.
+     O TREINO UNICO (v78). Historia:
+       - v77: "Ouvir e comparar", pedido dele — gravar a frase e ouvir o
+         Rabino e a si mesmo. O app NAO da nota.
+       - v78a: deixou de ser tela por cima ("a tela ficou pequena apertada e os
+         botoes de cima nao estao funcionando").
+       - v78: ele, vendo as duas barras: "esta ficando confuso, muitas opcoes
+         de treino, como podemos colocar o treino todo numa unica tela". Agora
+         o Treino E isto: com ?pratica, entrar no Treino ja abre esta barra.
 
-     ESCONDIDO: so aparece com ?pratica no endereco, ate ele aprovar.
+     A barra: Treino ✕ · ‹ Frase N de T › · ⚙
+              ▶ Ouvir o Rabino   ● Gravar
+              ▶ Minha voz        ⇄ Comparar      (so depois de gravar)
+     O ⚙ guarda o que se escolhe uma vez: velocidade e repeticoes (as MESMAS
+     do Treino — os botoes daqui tocam nos de la, uma conta so), a ordem do
+     Comparar (pedido dele: "ouvir a pessoa antes do rabino") e "seguir
+     sozinho" — o Treino de sempre, que continua enquanto nao for
+     interrompido (decisao dele de 26/08).
+     Tocar numa palavra do Kadish toca SO aquela palavra (e leva a frase dela).
 
-     Nao toca no modulo SYNC (a trava-sincronia fica verde): so LE dele o
-     que ele ja oferece por fora — os passos do treino (SYNC.passos) e em que
-     verso a voz esta (SYNC.espiar). O audio do Rabino toca num elemento
-     PROPRIO, nunca no #audioPlayer da reza.
+     ESCONDIDO: so com ?pratica no endereco, ate ele aprovar.
 
-     A gravacao fica so na memoria deste aparelho e some ao fechar a tela.
-     Nada sai do aparelho e nada e guardado.
+     Nao toca no modulo SYNC (a trava-sincronia fica verde): so LE dele os
+     passos do treino (SYNC.passos), a fita (SYNC.fita) e onde a voz esta
+     (SYNC.espiar). O Rabino toca num elemento PROPRIO, nunca no #audioPlayer.
+
+     A gravacao fica so na memoria deste aparelho e some ao trocar de frase
+     ou sair. Nada sai do aparelho e nada e guardado.
      ============================================================ -->
 <script>
 (function () {
@@ -11170,94 +11200,130 @@ loadFromStorage().catch(e => console.warn('Storage init:', e));
   document.body.classList.add('pratica-ligada');
 
   const TXT = {
-    pt: { abrir: 'Gravar e comparar', titulo: 'Ouvir e comparar',
-          ajuda: 'Ouça o Rabino, grave a sua voz dizendo a mesma frase e compare. A gravação fica só neste aparelho e some ao sair desta tela.',
-          frase: 'Frase {n} de {t}', rabino: '▶ Ouvir o Rabino', gravar: '● Gravar a minha voz', parar: '■ Parar',
-          eu: '▶ Ouvir a minha voz', osdois: '▶ Rabino, depois eu', voltar: 'Voltar ao Treino',
-          gravando: 'Gravando… toque em Parar ao terminar.', pronto: 'Gravado. Agora compare.',
+    pt: { dica: 'Configure como desejar. Para voltar a estas opções, toque em {eng}.', treino: 'Treino', frase: 'Frase {n} de {t}', ouvir: '▶ Ouvir o Rabino', parar: '■ Parar',
+          gravar: '● Gravar', eu: '▶ Minha voz', rabinoEEu: '▶ Rabino e eu', euERabino: '▶ Eu e o Rabino', denovo: '↺ Gravar de novo',
+          ajustes: 'Ajustes do treino', velocidade: 'Velocidade', repeticoes: 'Repetir a frase',
+          ordem: 'Comparar', rabinoPrimeiro: 'Rabino primeiro', euPrimeiro: 'Eu primeiro',
+          fim: 'No fim da frase', paro: 'Parar', sigo: 'Seguir',
+          privado: 'A gravação fica só neste aparelho.', gravando: 'Gravando… toque em Parar ao terminar.',
+          pronto: 'Gravado. Agora compare.', tocando: 'Tocando…',
           semmic: 'Sem acesso ao microfone. Permita o microfone para este site nos ajustes do navegador.',
-          tocando: 'Tocando…', anterior: 'Frase anterior', seguinte: 'Próxima frase' },
-    en: { abrir: 'Record and compare', titulo: 'Listen and compare',
-          ajuda: 'Listen to the Rabbi, record yourself saying the same phrase and compare. The recording stays only on this device and is gone when you leave this screen.',
-          frase: 'Phrase {n} of {t}', rabino: '▶ Hear the Rabbi', gravar: '● Record my voice', parar: '■ Stop',
-          eu: '▶ Hear my voice', osdois: '▶ Rabbi, then me', voltar: 'Back to Practice',
-          gravando: 'Recording… tap Stop when you finish.', pronto: 'Recorded. Now compare.',
+          anterior: 'Frase anterior', seguinte: 'Próxima frase', sair: 'Sair do Treino' },
+    en: { dica: 'Set it up the way you like. To come back to these options, tap {eng}.', treino: 'Practice', frase: 'Phrase {n} of {t}', ouvir: '▶ Hear the Rabbi', parar: '■ Stop',
+          gravar: '● Record', eu: '▶ My voice', rabinoEEu: '▶ Rabbi, then me', euERabino: '▶ Me, then Rabbi', denovo: '↺ Record again',
+          ajustes: 'Practice settings', velocidade: 'Speed', repeticoes: 'Repeat the phrase',
+          ordem: 'Compare', rabinoPrimeiro: 'Rabbi first', euPrimeiro: 'Me first',
+          fim: 'At the end of the phrase', paro: 'Stop', sigo: 'Go on',
+          privado: 'The recording stays only on this device.', gravando: 'Recording… tap Stop when you finish.',
+          pronto: 'Recorded. Now compare.', tocando: 'Playing…',
           semmic: 'No microphone access. Allow the microphone for this site in your browser settings.',
-          tocando: 'Playing…', anterior: 'Previous phrase', seguinte: 'Next phrase' },
-    es: { abrir: 'Grabar y comparar', titulo: 'Escuchar y comparar',
-          ajuda: 'Escucha al Rabino, graba tu voz diciendo la misma frase y compara. La grabación queda solo en este dispositivo y desaparece al salir de esta pantalla.',
-          frase: 'Frase {n} de {t}', rabino: '▶ Escuchar al Rabino', gravar: '● Grabar mi voz', parar: '■ Parar',
-          eu: '▶ Escuchar mi voz', osdois: '▶ Rabino, luego yo', voltar: 'Volver al Entrenamiento',
-          gravando: 'Grabando… toca Parar al terminar.', pronto: 'Grabado. Ahora compara.',
+          anterior: 'Previous phrase', seguinte: 'Next phrase', sair: 'Leave Practice' },
+    es: { dica: 'Configúralo como prefieras. Para volver a estas opciones, toca {eng}.', treino: 'Práctica', frase: 'Frase {n} de {t}', ouvir: '▶ Escuchar al Rabino', parar: '■ Parar',
+          gravar: '● Grabar', eu: '▶ Mi voz', rabinoEEu: '▶ Rabino y yo', euERabino: '▶ Yo y el Rabino', denovo: '↺ Grabar otra vez',
+          ajustes: 'Ajustes de la práctica', velocidade: 'Velocidad', repeticoes: 'Repetir la frase',
+          ordem: 'Comparar', rabinoPrimeiro: 'Rabino primero', euPrimeiro: 'Yo primero',
+          fim: 'Al final de la frase', paro: 'Parar', sigo: 'Seguir',
+          privado: 'La grabación queda solo en este dispositivo.', gravando: 'Grabando… toca Parar al terminar.',
+          pronto: 'Grabado. Ahora compara.', tocando: 'Reproduciendo…',
           semmic: 'Sin acceso al micrófono. Permite el micrófono para este sitio en los ajustes del navegador.',
-          tocando: 'Reproduciendo…', anterior: 'Frase anterior', seguinte: 'Frase siguiente' },
-    fr: { abrir: 'Enregistrer et comparer', titulo: 'Écouter et comparer',
-          ajuda: "Écoutez le Rabbin, enregistrez votre voix en disant la même phrase et comparez. L'enregistrement reste seulement sur cet appareil et disparaît quand vous quittez cet écran.",
-          frase: 'Phrase {n} sur {t}', rabino: '▶ Écouter le Rabbin', gravar: '● Enregistrer ma voix', parar: '■ Arrêter',
-          eu: '▶ Écouter ma voix', osdois: '▶ Le Rabbin, puis moi', voltar: "Retour à l'entraînement",
-          gravando: 'Enregistrement… touchez Arrêter à la fin.', pronto: 'Enregistré. Comparez maintenant.',
+          anterior: 'Frase anterior', seguinte: 'Frase siguiente', sair: 'Salir de la práctica' },
+    fr: { dica: 'Réglez comme vous le souhaitez. Pour revenir à ces options, touchez {eng}.', treino: 'Entraînement', frase: 'Phrase {n} sur {t}', ouvir: '▶ Écouter le Rabbin', parar: '■ Arrêter',
+          gravar: '● Enregistrer', eu: '▶ Ma voix', rabinoEEu: '▶ Rabbin puis moi', euERabino: '▶ Moi puis le Rabbin', denovo: '↺ Réenregistrer',
+          ajustes: "Réglages de l'entraînement", velocidade: 'Vitesse', repeticoes: 'Répéter la phrase',
+          ordem: 'Comparer', rabinoPrimeiro: "Le Rabbin d'abord", euPrimeiro: "Moi d'abord",
+          fim: 'À la fin de la phrase', paro: 'Arrêter', sigo: 'Continuer',
+          privado: "L'enregistrement reste seulement sur cet appareil.", gravando: 'Enregistrement… touchez Arrêter à la fin.',
+          pronto: 'Enregistré. Comparez maintenant.', tocando: 'Lecture…',
           semmic: "Pas d'accès au micro. Autorisez le micro pour ce site dans les réglages du navigateur.",
-          tocando: 'Lecture…', anterior: 'Phrase précédente', seguinte: 'Phrase suivante' },
-    it: { abrir: 'Registra e confronta', titulo: 'Ascolta e confronta',
-          ajuda: 'Ascolta il Rabbino, registra la tua voce mentre dici la stessa frase e confronta. La registrazione resta solo su questo dispositivo e sparisce quando esci da questa schermata.',
-          frase: 'Frase {n} di {t}', rabino: '▶ Ascolta il Rabbino', gravar: '● Registra la mia voce', parar: '■ Ferma',
-          eu: '▶ Ascolta la mia voce', osdois: '▶ Rabbino, poi io', voltar: "Torna all'allenamento",
-          gravando: 'Registrazione… tocca Ferma quando hai finito.', pronto: 'Registrato. Ora confronta.',
+          anterior: 'Phrase précédente', seguinte: 'Phrase suivante', sair: "Quitter l'entraînement" },
+    it: { dica: 'Configura come preferisci. Per tornare a queste opzioni, tocca {eng}.', treino: 'Allenamento', frase: 'Frase {n} di {t}', ouvir: '▶ Ascolta il Rabbino', parar: '■ Ferma',
+          gravar: '● Registra', eu: '▶ La mia voce', rabinoEEu: '▶ Rabbino e io', euERabino: '▶ Io e il Rabbino', denovo: '↺ Registra di nuovo',
+          ajustes: "Impostazioni dell'allenamento", velocidade: 'Velocità', repeticoes: 'Ripeti la frase',
+          ordem: 'Confronta', rabinoPrimeiro: 'Prima il Rabbino', euPrimeiro: 'Prima io',
+          fim: 'Alla fine della frase', paro: 'Ferma', sigo: 'Continua',
+          privado: 'La registrazione resta solo su questo dispositivo.', gravando: 'Registrazione… tocca Ferma quando hai finito.',
+          pronto: 'Registrato. Ora confronta.', tocando: 'In riproduzione…',
           semmic: 'Nessun accesso al microfono. Consenti il microfono per questo sito nelle impostazioni del browser.',
-          tocando: 'In riproduzione…', anterior: 'Frase precedente', seguinte: 'Frase successiva' },
-    de: { abrir: 'Aufnehmen und vergleichen', titulo: 'Anhören und vergleichen',
-          ajuda: 'Hören Sie den Rabbiner, nehmen Sie sich beim Sprechen desselben Satzes auf und vergleichen Sie. Die Aufnahme bleibt nur auf diesem Gerät und verschwindet, wenn Sie diese Seite verlassen.',
-          frase: 'Satz {n} von {t}', rabino: '▶ Rabbiner anhören', gravar: '● Meine Stimme aufnehmen', parar: '■ Stopp',
-          eu: '▶ Meine Stimme anhören', osdois: '▶ Rabbiner, dann ich', voltar: 'Zurück zum Üben',
-          gravando: 'Aufnahme… tippen Sie am Ende auf Stopp.', pronto: 'Aufgenommen. Jetzt vergleichen.',
+          anterior: 'Frase precedente', seguinte: 'Frase successiva', sair: "Esci dall'allenamento" },
+    de: { dica: 'Stellen Sie alles nach Wunsch ein. Um zu diesen Optionen zurückzukehren, tippen Sie auf {eng}.', treino: 'Üben', frase: 'Satz {n} von {t}', ouvir: '▶ Rabbiner hören', parar: '■ Stopp',
+          gravar: '● Aufnehmen', eu: '▶ Meine Stimme', rabinoEEu: '▶ Rabbiner, dann ich', euERabino: '▶ Ich, dann Rabbiner', denovo: '↺ Neu aufnehmen',
+          ajustes: 'Einstellungen zum Üben', velocidade: 'Tempo', repeticoes: 'Satz wiederholen',
+          ordem: 'Vergleichen', rabinoPrimeiro: 'Rabbiner zuerst', euPrimeiro: 'Ich zuerst',
+          fim: 'Am Ende des Satzes', paro: 'Anhalten', sigo: 'Weiter',
+          privado: 'Die Aufnahme bleibt nur auf diesem Gerät.', gravando: 'Aufnahme… tippen Sie am Ende auf Stopp.',
+          pronto: 'Aufgenommen. Jetzt vergleichen.', tocando: 'Wiedergabe…',
           semmic: 'Kein Zugriff auf das Mikrofon. Erlauben Sie das Mikrofon für diese Seite in den Browser-Einstellungen.',
-          tocando: 'Wiedergabe…', anterior: 'Vorheriger Satz', seguinte: 'Nächster Satz' },
-    ru: { abrir: 'Записать и сравнить', titulo: 'Слушать и сравнивать',
-          ajuda: 'Послушайте раввина, запишите, как вы произносите ту же фразу, и сравните. Запись остаётся только на этом устройстве и исчезает, когда вы уходите с этого экрана.',
-          frase: 'Фраза {n} из {t}', rabino: '▶ Слушать раввина', gravar: '● Записать мой голос', parar: '■ Стоп',
-          eu: '▶ Слушать мой голос', osdois: '▶ Раввин, потом я', voltar: 'Назад к тренировке',
-          gravando: 'Идёт запись… нажмите «Стоп», когда закончите.', pronto: 'Записано. Теперь сравните.',
+          anterior: 'Vorheriger Satz', seguinte: 'Nächster Satz', sair: 'Üben beenden' },
+    ru: { dica: 'Настройте, как вам удобно. Чтобы вернуться к этим настройкам, нажмите {eng}.', treino: 'Тренировка', frase: 'Фраза {n} из {t}', ouvir: '▶ Слушать раввина', parar: '■ Стоп',
+          gravar: '● Записать', eu: '▶ Мой голос', rabinoEEu: '▶ Раввин и я', euERabino: '▶ Я и раввин', denovo: '↺ Записать снова',
+          ajustes: 'Настройки тренировки', velocidade: 'Скорость', repeticoes: 'Повторять фразу',
+          ordem: 'Сравнить', rabinoPrimeiro: 'Сначала раввин', euPrimeiro: 'Сначала я',
+          fim: 'В конце фразы', paro: 'Стоп', sigo: 'Дальше',
+          privado: 'Запись остаётся только на этом устройстве.', gravando: 'Идёт запись… нажмите «Стоп», когда закончите.',
+          pronto: 'Записано. Теперь сравните.', tocando: 'Воспроизведение…',
           semmic: 'Нет доступа к микрофону. Разрешите микрофон для этого сайта в настройках браузера.',
-          tocando: 'Воспроизведение…', anterior: 'Предыдущая фраза', seguinte: 'Следующая фраза' },
-    he: { abrir: 'הקלטה והשוואה', titulo: 'האזנה והשוואה',
-          ajuda: 'הקשיבו לרב, הקליטו את עצמכם אומרים את אותו המשפט והשוו. ההקלטה נשארת רק במכשיר הזה ונמחקת כשיוצאים מהמסך.',
-          frase: 'משפט {n} מתוך {t}', rabino: '▶ להאזין לרב', gravar: '● להקליט את קולי', parar: '■ עצור',
-          eu: '▶ להאזין לקולי', osdois: '▶ הרב, ואחריו אני', voltar: 'חזרה לאימון',
-          gravando: 'מקליט… לחצו על עצור בסיום.', pronto: 'הוקלט. עכשיו השוו.',
+          anterior: 'Предыдущая фраза', seguinte: 'Следующая фраза', sair: 'Выйти из тренировки' },
+    he: { dica: 'הגדירו כרצונכם. כדי לחזור לאפשרויות האלה, לחצו על {eng}.', treino: 'אימון', frase: 'משפט {n} מתוך {t}', ouvir: '▶ להאזין לרב', parar: '■ עצור',
+          gravar: '● הקלטה', eu: '▶ הקול שלי', rabinoEEu: '▶ הרב ואני', euERabino: '▶ אני והרב', denovo: '↺ להקליט שוב',
+          ajustes: 'הגדרות האימון', velocidade: 'מהירות', repeticoes: 'לחזור על המשפט',
+          ordem: 'השוואה', rabinoPrimeiro: 'הרב קודם', euPrimeiro: 'אני קודם',
+          fim: 'בסוף המשפט', paro: 'לעצור', sigo: 'להמשיך',
+          privado: 'ההקלטה נשארת רק במכשיר הזה.', gravando: 'מקליט… לחצו על עצור בסיום.',
+          pronto: 'הוקלט. עכשיו השוו.', tocando: 'מנגן…',
           semmic: 'אין גישה למיקרופון. אפשרו את המיקרופון לאתר הזה בהגדרות הדפדפן.',
-          tocando: 'מנגן…', anterior: 'המשפט הקודם', seguinte: 'המשפט הבא' },
+          anterior: 'המשפט הקודם', seguinte: 'המשפט הבא', sair: 'יציאה מהאימון' },
   };
   const T = (k) => {
     const lg = (typeof state !== 'undefined' && state.lang) || 'pt';
     return (TXT[lg] && TXT[lg][k]) || TXT.pt[k];
   };
 
-  // ---- a tela ----
-  const tela = document.createElement('section');
-  tela.className = 'pratica-tela';
-  tela.id = 'praticaTela';
-  tela.setAttribute('aria-labelledby', 'praticaTitulo');
-  tela.innerHTML =
-    '<h2 id="praticaTitulo"></h2>' +
-    '<p class="pratica-ajuda" id="praticaAjuda"></p>' +
-    '<div class="pratica-nav"><button type="button" id="praticaAnt">‹</button>' +
-    '<span id="praticaFrase"></span><button type="button" id="praticaSeg">›</button></div>' +
-    '<div class="pratica-heb" id="praticaHeb"></div>' +
-    '<div class="pratica-tl" id="praticaTl"></div>' +
-    '<div class="pratica-botoes">' +
-    '<button type="button" id="praticaRabino"></button>' +
-    '<button type="button" class="pratica-gravar" id="praticaGravar"></button>' +
-    '<button type="button" id="praticaEu" disabled></button>' +
-    '<button type="button" id="praticaOsDois" disabled></button>' +
+  // ---- a barra (mora dentro da barra do play, no lugar das linhas do Treino) ----
+  const barraDoPlay = document.querySelector('.audio-bar');
+  const barra = document.createElement('div');
+  barra.className = 'pratica-barra';
+  barra.id = 'praticaBarra';
+  const ENGRENAGEM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
+  const seg = (id, opcoes) => '<span class="pb-seg" id="' + id + '">' +
+    opcoes.map(([v, rot]) => '<button type="button" data-v="' + v + '">' + rot + '</button>').join('') + '</span>';
+  // PROPOSTA C (03/12), com as duas regras dele:
+  //  1. os dois botoes grandes NUNCA saem do lugar: os ajustes abrem ACIMA
+  //     deles (a barra cresce para cima), e o topo e os botoes ficam parados;
+  //  2. ao entrar no Treino os ajustes vem ABERTOS; no primeiro toque em Ouvir
+  //     ou Gravar eles recolhem e NAO reabrem sozinhos — so pelo ⚙.
+  // Antes de gravar: ▶ Ouvir o Rabino · ● Gravar. Depois: os MESMOS dois
+  // lugares viram ▶ Rabino e eu (na ordem do ⚙) · ↺ Gravar de novo.
+  barra.innerHTML =
+    '<div class="pb-ajustes" id="praticaAjustes">' +
+      // pedido dele (03/12): "configure como deseja, para voltar clique em..."
+      // — quem ve os ajustes recolherem precisa saber onde eles foram parar
+      '<p class="pb-dica" id="praticaDica"></p>' +
+      '<div class="pb-aj-linha"><span class="pb-aj-rotulo" id="pajVel"></span>' +
+        seg('praticaVel', [['0.5', '.5×'], ['0.75', '.75×'], ['1', '1×']]) + '</div>' +
+      '<div class="pb-aj-linha"><span class="pb-aj-rotulo" id="pajRep"></span>' +
+        seg('praticaRep', [['0', '1×'], ['2', '2×'], ['3', '3×'], ['5', '5×']]) + '</div>' +
+      '<div class="pb-aj-linha"><span class="pb-aj-rotulo" id="pajOrdem"></span>' +
+        seg('praticaOrdem', [['rabino', ''], ['eu', '']]) + '</div>' +
+      '<div class="pb-aj-linha"><span class="pb-aj-rotulo" id="pajFim"></span>' +
+        seg('praticaFim', [['parar', ''], ['seguir', '']]) + '</div>' +
+      '<p class="pb-privado" id="praticaPrivado"></p>' +
     '</div>' +
-    '<p class="pratica-estado" id="praticaEstado" aria-live="polite"></p>' +
-    '<button type="button" class="pratica-voltar" id="praticaVoltar"></button>';
-  document.body.appendChild(tela);
+    '<div class="pb-topo">' +
+      '<button type="button" class="pratica-eng pratica-x" id="praticaSair">✕</button>' +
+      '<div class="pratica-nav"><button type="button" id="praticaAnt">‹</button>' +
+      '<span id="praticaFrase"></span><button type="button" id="praticaSeg">›</button></div>' +
+      '<button type="button" class="pratica-eng" id="praticaEngrenagem" aria-expanded="false" aria-controls="praticaAjustes">' + ENGRENAGEM + '</button>' +
+    '</div>' +
+    '<div class="pb-botoes" id="praticaBotoes">' +
+      '<button type="button" class="pratica-ouvir" id="praticaOuvir"></button>' +
+      '<button type="button" class="pratica-ouvir pb-depois" id="praticaComparar"></button>' +
+      '<button type="button" class="pratica-gravar" id="praticaGravar"></button>' +
+    '</div>' +
+    '<p class="pratica-estado" id="praticaEstado" aria-live="polite"></p>';
+  if (barraDoPlay) barraDoPlay.appendChild(barra);
   const $ = (id) => document.getElementById(id);
 
   // ---- as frases: os mesmos passos que o Treino usa, um por verso ----
-  // SYNC.passos() ja traz `parar` (o fim da VOZ, de fim-da-voz.json): tocar o
-  // Rabino ate ali nao deixa escapar o comeco da frase seguinte (o "bea").
   function frases() {
     const ps = (window.SYNC && SYNC.passos) ? SYNC.passos() : [];
     const porVerso = new Map();
@@ -11270,46 +11336,105 @@ loadFromStorage().catch(e => console.warn('Storage init:', e));
     return [...porVerso.values()].sort((a, b) => a.k - b.k);
   }
 
-  let lista = [], atual = 0, gravacao = null, urlGravacao = null;
+  const aberta = () => document.body.classList.contains('pratica-aberta');
+  let lista = [], atual = 0, gravacao = null, urlGravacao = null, aviso = '';
   let gravador = null, fluxo = null, pedaco = [];
+  let ordem = 'rabino';                  // quem vem primeiro no Comparar
+  let seguir = true;                     // o Treino de sempre: segue sozinho
+  let cadeia = null;                     // o "Ouvir" em andamento: { resto }
+  let comparando = false;                // o "Rabino e eu" em andamento
   const som = new Audio();       // UM elemento para as duas vozes: no iOS, um
   som.preload = 'auto';          // elemento destravado por um toque continua
-  let prazo = null, depois = null; // destravado — "Rabino, depois eu" precisa.
+  let prazo = null, depois = null, fichaSom = 0; // destravado — o Comparar precisa.
 
-  function estado(t) { $('praticaEstado').textContent = t || ''; }
+  function estado(t) { aviso = t || ''; $('praticaEstado').textContent = aviso; }
+  const velocidade = () => (typeof state !== 'undefined' && state.speed) || 1;
+  const repeticoes = () => Math.max(1, Number((typeof state !== 'undefined' && state.repeatN) || 0) || 1);
+
+  // A frase da vez, marcada no PROPRIO texto do Kadish.
+  function marcar(rolar) {
+    document.querySelectorAll('.verse.pratica-frase').forEach(e => e.classList.remove('pratica-frase'));
+    if (!aberta()) return;
+    const f = lista[atual];
+    const el = f && document.querySelector(`#main .verse[data-idx="${f.k}"]`);
+    if (!el) return;
+    el.classList.add('pratica-frase');
+    if (rolar) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
+
+  // A palavra que o Rabino esta dizendo acende, como na reza.
+  let acesa = null;
+  function acender(vi, wi) {
+    const chave = vi == null ? null : vi + ':' + wi;
+    if (chave === acesa) return;
+    document.querySelectorAll('.pratica-palavra').forEach(e => e.classList.remove('pratica-palavra'));
+    acesa = chave;
+    if (chave) document.querySelectorAll(`#main [data-vi="${vi}"][data-wi="${wi}"]:not(.phrase)`)
+      .forEach(e => e.classList.add('pratica-palavra'));
+  }
+  function acompanhar() {
+    if (som.paused || som.dataset.qual !== 'rabino') { acender(null); return; }
+    const t = som.currentTime;
+    const f = lista[atual];
+    const w = (window.SYNC && SYNC.fita ? SYNC.fita() : []).find(x => f && x.k === f.k && t >= x.start && t < x.end);
+    acender(w ? w.k : null, w ? w.wi : null);
+    requestAnimationFrame(acompanhar);
+  }
+  som.addEventListener('playing', () => requestAnimationFrame(acompanhar));
+
+  function pintarSeg(id, valor) {
+    $(id).querySelectorAll('button').forEach(b => b.classList.toggle('ativo', b.dataset.v === String(valor)));
+  }
 
   function pintar() {
-    $('praticaTitulo').textContent = T('titulo');
-    $('praticaAjuda').textContent = T('ajuda');
-    $('praticaRabino').textContent = T('rabino');
-    $('praticaGravar').textContent = gravador ? T('parar') : T('gravar');
+    $('praticaSair').setAttribute('aria-label', T('sair'));
+    $('praticaSair').title = T('sair');
+    $('praticaPrivado').textContent = T('privado');
+    // a engrenagem DESENHADA dentro da frase, nunca o caractere ⚙: glifo que a
+    // fonte nao tenha vira retangulo vazio (a licao do ק, 10/09)
+    const [antesEng, depoisEng] = T('dica').split('{eng}');
+    const dica = $('praticaDica');
+    dica.textContent = '';
+    dica.append(antesEng);
+    const ic = document.createElement('span'); ic.className = 'pb-dica-eng'; ic.innerHTML = ENGRENAGEM;
+    dica.append(ic, depoisEng || '');
+    $('praticaEngrenagem').setAttribute('aria-label', T('ajustes'));
+    $('praticaOuvir').textContent = cadeia ? T('parar') : T('ouvir');
+    $('praticaOuvir').classList.toggle('tocando', !!cadeia);
+    $('praticaGravar').textContent = gravador ? T('parar') : (gravacao ? T('denovo') : T('gravar'));
     $('praticaGravar').classList.toggle('gravando', !!gravador);
-    $('praticaEu').textContent = T('eu');
-    $('praticaOsDois').textContent = T('osdois');
-    $('praticaVoltar').textContent = T('voltar');
+    $('praticaComparar').textContent = comparando ? T('parar') : (ordem === 'eu' ? T('euERabino') : T('rabinoEEu'));
+    $('praticaComparar').classList.toggle('tocando', comparando);
     $('praticaAnt').setAttribute('aria-label', T('anterior'));
     $('praticaSeg').setAttribute('aria-label', T('seguinte'));
-    $('praticaAbrirTxt').textContent = T('abrir');
-    const f = lista[atual];
     $('praticaFrase').textContent = T('frase').replace('{n}', atual + 1).replace('{t}', lista.length);
     $('praticaAnt').disabled = atual <= 0 || !!gravador;
     $('praticaSeg').disabled = atual >= lista.length - 1 || !!gravador;
-    const v = f && typeof verses !== 'undefined' ? verses[f.k] : null;
-    $('praticaHeb').textContent = v ? v.hebrew.join(' ') : '';
-    const lg = (typeof state !== 'undefined' && state.lang) || 'pt';
-    const tl = v && v.translit ? (v.translit[lg] || v.translit.pt || []) : [];
-    $('praticaTl').textContent = tl.join(' ');
-    $('praticaTl').style.display = tl.length ? '' : 'none';
-    $('praticaEu').disabled = !gravacao || !!gravador;
-    $('praticaOsDois').disabled = !gravacao || !!gravador;
-    $('praticaRabino').disabled = !!gravador;
+    $('praticaBotoes').classList.toggle('tem-gravacao', !!gravacao && !gravador);
+    $('praticaOuvir').disabled = !!gravador;
+    $('pajVel').textContent = T('velocidade');
+    $('pajRep').textContent = T('repeticoes');
+    $('pajOrdem').textContent = T('ordem');
+    $('pajFim').textContent = T('fim');
+    const [o1, o2] = $('praticaOrdem').querySelectorAll('button');
+    o1.textContent = T('rabinoPrimeiro'); o2.textContent = T('euPrimeiro');
+    const [f1, f2] = $('praticaFim').querySelectorAll('button');
+    f1.textContent = T('paro'); f2.textContent = T('sigo');
+    pintarSeg('praticaVel', velocidade());
+    pintarSeg('praticaRep', repeticoes() > 1 ? repeticoes() : 0);
+    pintarSeg('praticaOrdem', ordem);
+    pintarSeg('praticaFim', seguir ? 'seguir' : 'parar');
+    $('praticaEstado').textContent = aviso;
   }
 
   function pararSom() {
+    fichaSom++;
     clearTimeout(prazo); prazo = null; depois = null;
     som.onended = null; som.ontimeupdate = null;
     try { som.pause(); } catch (e) {}
+    acender(null);
   }
+  function pararTudo() { cadeia = null; comparando = false; pararSom(); }
 
   function esquecerGravacao() {
     if (urlGravacao) URL.revokeObjectURL(urlGravacao);
@@ -11326,64 +11451,118 @@ loadFromStorage().catch(e => console.warn('Storage init:', e));
     som.addEventListener('loadedmetadata', fn, { once: true });
   }
 
-  // O Rabino toca do comeco da frase ate o fim da VOZ dela. O fim e AGENDADO
-  // por relogio de parede depois que o som comeca (o relogio do audio no iOS
-  // salta de 250 em 250 ms — a licao de 28/08).
-  function tocarRabino(entao) {
-    const f = lista[atual];
-    if (!f) return;
+  // Toca um TRECHO do Rabino [ini, fim]. O fim e AGENDADO por relogio de
+  // parede depois que o som comeca (o relogio do audio no iOS salta de 250 em
+  // 250 ms — a licao de 28/08) e conferido no relogio do audio quando vence:
+  // se o som engasgou (rede lenta), arma de novo para o que falta.
+  function tocarTrecho(ini, fim, entao) {
     pararSom();
     const src = srcDoRabino();
     if (!src) return;
-    const vel = (typeof state !== 'undefined' && state.speed) || 1;
+    const vel = velocidade();
+    const ficha = fichaSom;
     if (som.dataset.qual !== 'rabino' || som.src !== src) { som.src = src; som.dataset.qual = 'rabino'; }
     depois = entao || null;
     estado(T('tocando'));
     quandoPronto(() => {
+      if (ficha !== fichaSom) return;
       som.playbackRate = vel;
-      som.currentTime = f.start;
+      som.currentTime = ini;
       // +150 ms: depois do fim da voz ha 320 a 760 ms de silencio ate a frase
-      // seguinte (medido nas 153 fronteiras), entao a folga nao deixa escapar
-      // nada e nao corta a ultima silaba.
+      // seguinte (medido nas 153 fronteiras); a folga nao corta a ultima silaba.
       const FOLGA = 0.15;
       const acabar = () => {
+        if (ficha !== fichaSom) return;
         clearTimeout(prazo); prazo = null; som.ontimeupdate = null;
         try { som.pause(); } catch (e) {}
+        acender(null);
         const fn = depois; depois = null; estado('');
-        if (fn) setTimeout(fn, 500);
+        if (fn) fn();
       };
-      // Quando o prazo vence, confere no relogio do audio: se o som engasgou
-      // (rede lenta), ainda falta frase — arma de novo para o que falta, em vez
-      // de cortar a frase no meio.
       const armar = (seg) => {
         clearTimeout(prazo);
         prazo = setTimeout(() => {
-          const falta = f.end - som.currentTime;
-          if (falta > 0.3 && !som.paused) armar(falta + FOLGA); else acabar();
+          // ainda falta voz? arma de novo para o resto. Margem de 50 ms, e nao
+          // mais: com 300 ms a frase 1 parava 0,11 s antes do fim da voz. Se o
+          // relogio do aparelho atrasar (iOS), sobra no maximo um quarto de
+          // segundo de silencio — e depois do fim da voz ha 320 ms ou mais dele.
+          const falta = fim - som.currentTime;
+          if (falta > 0.05 && !som.paused) armar(falta + FOLGA); else acabar();
         }, Math.max(0.05, seg / vel) * 1000);
       };
-      som.ontimeupdate = () => { if (som.currentTime >= f.end + FOLGA) acabar(); };
+      som.ontimeupdate = () => { if (som.currentTime >= fim + FOLGA) acabar(); };
       const p = som.play();
-      som.addEventListener('playing', () => armar(f.end - som.currentTime + FOLGA), { once: true });
+      som.addEventListener('playing', () => { if (ficha === fichaSom) armar(fim - som.currentTime + FOLGA); }, { once: true });
       if (p && p.catch) p.catch(() => estado(''));
     });
   }
+  function tocarFrase(entao) {
+    const f = lista[atual];
+    if (f) tocarTrecho(f.start, f.end, entao);
+  }
 
-  function tocarEu() {
+  // RESPIRO igual ao do Treino (900 ms, decisao de 27/08): entre repeticoes e
+  // entre frases o silencio e o mesmo, senao o ouvido le como engasgo.
+  const RESPIRO = 900;
+
+  // ▶ Ouvir o Rabino: a frase N vezes (as repeticoes do ⚙) e, com "Seguir",
+  // a seguinte — o Treino de sempre. Tocar de novo para.
+  function ouvir() {
+    if (cadeia) { pararTudo(); pintar(); return; }
+    cadeia = { resto: repeticoes() };
+    pintar();
+    const passo = () => {
+      if (!cadeia) return;
+      tocarFrase(() => {
+        if (!cadeia) return;
+        cadeia.resto--;
+        if (cadeia.resto > 0) { setTimeout(passo, RESPIRO); return; }
+        if (seguir && atual < lista.length - 1) {
+          setTimeout(() => {
+            if (!cadeia) return;
+            mudarFrase(atual + 1, true);
+            cadeia.resto = repeticoes();
+            passo();
+          }, RESPIRO);
+          return;
+        }
+        cadeia = null; pintar();
+      });
+    };
+    passo();
+  }
+
+  // `entao`: o que tocar depois (o Comparar)
+  function tocarEu(entao, espera = 500) {
     if (!urlGravacao) return;
     pararSom();
+    const ficha = fichaSom;
     som.src = urlGravacao; som.dataset.qual = 'eu';
     som.playbackRate = 1;
     estado(T('tocando'));
-    som.onended = () => estado('');
+    // `espera`: o respiro antes do que vem depois. Quando o que vem depois e
+    // so "acabou" (o fim do Comparar), e zero: senao o botao fica dizendo
+    // "Parar" meio segundo a mais, e um toque ali PARAVA em vez de recomecar.
+    som.onended = () => { som.onended = null; if (ficha !== fichaSom) return; estado(''); if (entao) setTimeout(entao, espera); };
     const p = som.play();
     if (p && p.catch) p.catch(() => estado(''));
   }
 
+  // ⇄ Comparar: os dois, na ordem escolhida no ⚙ ("ouvir a pessoa antes do
+  // rabino" — pedido dele). O Rabino aqui toca a frase UMA vez.
+  function comparar() {
+    if (comparando) { pararTudo(); pintar(); return; }
+    pararTudo();
+    comparando = true; pintar();
+    const fim = () => { comparando = false; pintar(); };
+    if (ordem === 'eu') tocarEu(() => tocarFrase(fim));
+    else tocarFrase(() => setTimeout(() => tocarEu(fim, 0), 500));
+  }
+
   function tipoDeGravacao() {
     if (typeof MediaRecorder === 'undefined' || !MediaRecorder.isTypeSupported) return '';
-    // O iPhone grava mp4; o Chrome, webm. Antes, o codigo antigo carimbava
-    // 'audio/webm' em tudo — e o iPhone nao toca um mp4 chamado de webm.
+    // O iPhone grava mp4; o Chrome, webm. O codigo antigo (toggleRecord)
+    // carimbava 'audio/webm' em tudo — e o iPhone nao toca um mp4 chamado de webm.
     for (const t of ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus']) {
       if (MediaRecorder.isTypeSupported(t)) return t;
     }
@@ -11392,15 +11571,15 @@ loadFromStorage().catch(e => console.warn('Storage init:', e));
 
   async function alternarGravacao() {
     if (gravador) { try { gravador.stop(); } catch (e) {} return; }
-    pararSom();
+    pararTudo();
     try {
       fluxo = await navigator.mediaDevices.getUserMedia({ audio: true });
-    } catch (e) { estado(T('semmic')); return; }
+    } catch (e) { estado(T('semmic')); pintar(); return; }
     const tipo = tipoDeGravacao();
     try {
       gravador = tipo ? new MediaRecorder(fluxo, { mimeType: tipo }) : new MediaRecorder(fluxo);
     } catch (e) {
-      fluxo.getTracks().forEach(t => t.stop()); fluxo = null; estado(T('semmic')); return;
+      fluxo.getTracks().forEach(t => t.stop()); fluxo = null; estado(T('semmic')); pintar(); return;
     }
     pedaco = [];
     gravador.ondataavailable = (e) => { if (e.data && e.data.size > 0) pedaco.push(e.data); };
@@ -11424,16 +11603,24 @@ loadFromStorage().catch(e => console.warn('Storage init:', e));
     pintar();
   }
 
-  function irPara(i) {
-    if (gravador || i < 0 || i >= lista.length) return;
-    pararSom(); esquecerGravacao(); estado('');
-    atual = i; pintar();
+  function cortarGravador() {
+    if (gravador) { try { gravador.onstop = null; gravador.stop(); } catch (e) {} gravador = null; }
+    if (fluxo) { fluxo.getTracks().forEach(t => t.stop()); fluxo = null; }
+  }
+
+  // Trocar de frase. `daCadeia`: quem troca e o proprio "Ouvir" seguindo
+  // sozinho — ai a cadeia continua; em qualquer outro caso ela para.
+  function mudarFrase(i, daCadeia) {
+    if (gravador || i < 0 || i >= lista.length) return false;
+    if (daCadeia) pararSom(); else pararTudo();
+    if (i !== atual) { esquecerGravacao(); estado(''); }
+    atual = i; pintar(); marcar(true);
+    return true;
   }
 
   function abrir() {
     lista = frases();
-    if (!lista.length) return;
-    // a frase onde a voz da reza esta agora; sem isso, a primeira
+    if (!lista.length) return false;
     let k = 0;
     try {
       const e = SYNC.espiar();
@@ -11443,44 +11630,125 @@ loadFromStorage().catch(e => console.warn('Storage init:', e));
     if (typeof state !== 'undefined' && state.isPlaying && typeof pause === 'function') pause();
     esquecerGravacao(); estado('');
     document.body.classList.add('pratica-aberta');
-    pintar();
-    tela.scrollTop = 0;
+    abrirAjustes(true);            // regra 2: ao entrar, tudo a vista
+    pintar(); marcar(true);
+    return true;
   }
+  function abrirAjustes(ab) {
+    $('praticaAjustes').classList.toggle('aberto', ab);
+    $('praticaEngrenagem').setAttribute('aria-expanded', String(ab));
+  }
+  // regra 2: o primeiro toque em Ouvir ou Gravar recolhe — e so o ⚙ reabre
+  const recolher = () => abrirAjustes(false);
 
   function fechar() {
-    if (!document.body.classList.contains('pratica-aberta')) return;
-    if (gravador) { try { gravador.onstop = null; gravador.stop(); } catch (e) {} gravador = null; }
-    if (fluxo) { fluxo.getTracks().forEach(t => t.stop()); fluxo = null; }
-    pararSom(); esquecerGravacao(); estado('');
+    cortarGravador();
+    pararTudo(); esquecerGravacao(); estado('');
     document.body.classList.remove('pratica-aberta');
+    $('praticaAjustes').classList.remove('aberto');
+    $('praticaEngrenagem').setAttribute('aria-expanded', 'false');
+    marcar(false);
   }
 
-  $('praticaAbrir').addEventListener('click', abrir);
-  $('praticaVoltar').addEventListener('click', fechar);
-  $('praticaAnt').addEventListener('click', () => irPara(atual - 1));
-  $('praticaSeg').addEventListener('click', () => irPara(atual + 1));
-  $('praticaRabino').addEventListener('click', () => tocarRabino());
-  $('praticaGravar').addEventListener('click', alternarGravacao);
-  $('praticaEu').addEventListener('click', tocarEu);
-  $('praticaOsDois').addEventListener('click', () => tocarRabino(tocarEu));
-  // Qualquer destino do menu do pe leva para fora desta tela.
+  // ENTRAR NO TREINO ABRE ESTA BARRA; sair fecha. O Treino entra pelo botao de
+  // sempre (#treinoToggle), que fica na barra escondida; a saida e o
+  // "Treino ✕" daqui, que toca naquele mesmo botao — uma conta so.
+  let tentativas = 0;
+  function seguirOTreino() {
+    const noTreino = document.body.classList.contains('modo-treino');
+    if (noTreino && !aberta()) {
+      if (!abrir() && tentativas++ < 20) setTimeout(seguirOTreino, 250);   // a fita ainda carregando
+    } else if (!noTreino && aberta()) fechar();
+    if (!noTreino) tentativas = 0;
+  }
+  new MutationObserver(seguirOTreino).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+
+  // O ALTO CONTINUA MANDANDO: trocar de Kadish ou de tradicao redesenha os
+  // versos. A lista de frases e refeita, a gravacao (de outra frase) vai fora.
+  function textoMudou() {
+    if (!aberta()) return;
+    setTimeout(() => {
+      if (!aberta()) return;
+      const k = lista[atual] && lista[atual].k;
+      const nova = frases();
+      if (!nova.length) return;
+      const mudou = nova.length !== lista.length || nova.some((f, i) => !lista[i] || f.start !== lista[i].start);
+      lista = nova;
+      if (mudou) {
+        cortarGravador(); pararTudo(); esquecerGravacao(); estado('');
+        atual = Math.max(0, Math.min(lista.findIndex(f => f.k === k), lista.length - 1));
+      }
+      pintar(); marcar(false);
+    }, 400);
+  }
+  const main = document.getElementById('main');
+  if (main) new MutationObserver(textoMudou).observe(main, { childList: true });
+
+  // TOCAR NUMA PALAVRA toca SO aquela palavra (e leva a frase dela). Na
+  // captura, antes do balao da palavra: aqui o toque e para ouvir.
+  if (main) main.addEventListener('click', (ev) => {
+    if (!aberta() || gravador) return;
+    const alvo = ev.target.closest('[data-vi][data-wi]');
+    if (!alvo) return;
+    ev.stopPropagation(); ev.preventDefault();
+    const vi = Number(alvo.dataset.vi), wi = Number(alvo.dataset.wi);
+    const i = lista.findIndex(f => f.k === vi);
+    if (i < 0) return;
+    if (i !== atual) mudarFrase(i); else pararTudo();
+    if (alvo.classList.contains('phrase')) { pintar(); return; }   // a traducao: so escolhe a frase
+    const fita = (window.SYNC && SYNC.fita) ? SYNC.fita() : [];
+    const n = fita.findIndex(w => w.k === vi && w.wi === wi);
+    if (n < 0) return;
+    const w = fita[n];
+    const ultima = !fita[n + 1] || fita[n + 1].k !== vi;
+    pintar();
+    tocarTrecho(w.start, ultima ? lista[i].end : w.end);
+  }, true);
+
+  $('praticaSair').addEventListener('click', () => { const t = document.getElementById('treinoToggle'); if (t) t.click(); });
+  $('praticaEngrenagem').addEventListener('click', () => abrirAjustes(!$('praticaAjustes').classList.contains('aberto')));
+  // velocidade e repeticoes: tocam nos botoes do proprio Treino (uma conta so)
+  $('praticaVel').addEventListener('click', (ev) => {
+    const b = ev.target.closest('button[data-v]'); if (!b) return;
+    const alvo = document.querySelector(`#speedToggle [data-speed="${b.dataset.v}"]`);
+    if (alvo) alvo.click();
+    pintar();
+  });
+  $('praticaRep').addEventListener('click', (ev) => {
+    const b = ev.target.closest('button[data-v]'); if (!b) return;
+    const alvo = document.querySelector(`#repeatToggle [data-rep="${b.dataset.v}"]`);
+    if (alvo) alvo.click();
+    pintar();
+  });
+  $('praticaOrdem').addEventListener('click', (ev) => {
+    const b = ev.target.closest('button[data-v]'); if (!b) return;
+    ordem = b.dataset.v; pintar();
+  });
+  $('praticaFim').addEventListener('click', (ev) => {
+    const b = ev.target.closest('button[data-v]'); if (!b) return;
+    seguir = b.dataset.v === 'seguir'; pintar();
+  });
+  $('praticaAnt').addEventListener('click', () => mudarFrase(atual - 1));
+  $('praticaSeg').addEventListener('click', () => mudarFrase(atual + 1));
+  $('praticaOuvir').addEventListener('click', () => { recolher(); ouvir(); });
+  $('praticaGravar').addEventListener('click', () => { recolher(); alternarGravacao(); });
+  $('praticaComparar').addEventListener('click', () => { recolher(); comparar(); });
+  // Qualquer destino do menu do pe leva para fora (e sai do Treino).
   const menu = document.getElementById('menuPe');
-  if (menu) menu.addEventListener('click', fechar);
-  // Sair do Treino fecha; trocar de lingua repinta.
-  new MutationObserver(() => {
-    if (!document.body.classList.contains('modo-treino')) fechar();
-  }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
-  const repintar = () => { if (document.body.classList.contains('pratica-aberta')) pintar(); else $('praticaAbrirTxt').textContent = T('abrir'); };
+  if (menu) menu.addEventListener('click', () => { if (aberta()) { pararTudo(); cortarGravador(); } });
   // o rotulo do Treino e traduzido pelo applyI18n: quando ele muda, a lingua mudou
   const sentinela = document.getElementById('treinoToggle');
-  if (sentinela) new MutationObserver(repintar).observe(sentinela, { childList: true, subtree: true, characterData: true });
-  repintar();
+  if (sentinela) new MutationObserver(pintar).observe(sentinela, { childList: true, subtree: true, characterData: true });
+  pintar();
+  seguirOTreino();
 
   // para os testes: so leitura
-  window.Pratica = { frases, abrir, fechar, estado: () => ({
-    aberta: document.body.classList.contains('pratica-aberta'), atual, k: lista[atual] && lista[atual].k,
+  window.Pratica = { frases, estado: () => ({
+    aberta: aberta(), atual, k: lista[atual] && lista[atual].k, total: lista.length,
     gravando: !!gravador, temGravacao: !!gravacao, tipo: gravacao && gravacao.type,
-    tamanho: gravacao ? gravacao.size : 0, qual: som.dataset.qual || '', tempo: som.currentTime, pausado: som.paused }) };
+    tamanho: gravacao ? gravacao.size : 0, qual: som.dataset.qual || '', tempo: som.currentTime,
+    pausado: som.paused, ouvindo: !!cadeia, comparando, resto: cadeia ? cadeia.resto : 0, ordem, seguir,
+    ajustesAbertos: $('praticaAjustes').classList.contains('aberto') }) };
 })();
 </script>
 </body>

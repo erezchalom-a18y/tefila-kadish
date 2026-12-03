@@ -4725,3 +4725,109 @@ Depois: *"queria testar a parte da gravação e comparação antes de botar no a
 - **O que o microfone de mentira NÃO prova**: o iPhone/iPad. O Safari grava em
   mp4 e a sessão de áudio muda quando o microfone abre — isso só se sabe no
   aparelho dele, e no iPad o microfone só abre em HTTPS (ou seja, publicado).
+
+### v78 — não é tela por cima: é a própria tela do Treino (02/12)
+
+Ele testou a v77 no iPhone e mandou três fotos: *"a tela ficou pequena
+apertada e os botões de cima não estão funcionando. seguir o padrão das telas do
+treino"*. A tela por cima do Kadish era o defeito, não o tamanho dela: tapava a
+reza, e o alto ficava à vista mas trocar de Kadish não chegava nela.
+
+Agora é um ESTADO do Treino (`body.pratica-aberta`): o Kadish continua no meio,
+a **frase da vez fica marcada no próprio texto** (`.verse.pratica-frase`) e rola
+até o meio da tela, o alto continua mandando, e **só a barra do play troca** —
+somem o progresso, o play, as velocidades e as repetições; entram
+`Comparar ✕` (sai, como o `Treino ✕`), ‹ Frase N de T ›, ● Gravar (linha
+inteira), ▶ Rabino, ▶ Minha voz, ▶ Rabino e eu, ▶ Eu e o Rabino.
+
+- **"Eu e o Rabino"** é dele, no meio da rodada: *"incluiria a possibilidade de
+  poder ouvir a pessoa antes do rabino"*.
+- Trocar de Kadish ou de tradição com a barra aberta redesenha os versos; um
+  observador no `#main` refaz a lista de frases, joga fora a gravação (era de
+  outra frase) e devolve a marca ao texto novo.
+- O `testar-pratica.mjs` passou a cobrar exatamente a queixa: nenhuma tela por
+  cima, a frase marcada no texto e a vista acima da barra, todos os botões no
+  ponto do dedo no iPhone SE, ≥ 40% da tela para o Kadish, **o botão do tipo de
+  Kadish e os filtros do alto funcionando com a barra aberta**, e o "Eu e o
+  Rabino" tocando na ordem dele. 37 conferências.
+- Na comparação das 8 línguas, "Frase 1 de 16" é igual em espanhol e
+  português, e está certo. A pergunta usa frases que não colidem por acaso.
+- **O testar-instalar.mjs leva ~8,5 minutos**, e não trava. Cada língua ainda
+  tenta tocar no "Pular" do passo a passo, que desde a v71 não abre mais
+  sozinho; cada toque espera 30s antes do `.catch`. Rodado com limite de 5 min,
+  parece travado. Não mexi: é a checagem de outra coisa, e tirar o toque é
+  decisão de uma rodada própria.
+
+### v78, versão final — o TREINO ÚNICO (02/12)
+
+Ele, vendo as duas barras (Treino e Comparar): *"está ficando confuso, muitas
+opções de treino, como podemos colocar o treino todo numa única tela"*. Com
+`?pratica`, **entrar no Treino já abre uma barra só** (o "Gravar e comparar"
+como porta separada saiu):
+
+    Treino ✕ · ‹ Frase N de T › · ⚙
+    Repetir a frase   1× 2× 3× 5×
+    ▶ Ouvir o Rabino   ● Gravar
+    ▶ Minha voz        ⇄ Comparar      (só depois de gravar)
+
+- **As repetições ficam À VISTA.** A primeira versão as pôs no ⚙ e ele viu na
+  hora: *"no treino anterior, podia ouvir várias vezes a mesma frase, aqui isso
+  some"*. No ⚙ ficam só a velocidade, a ordem do Comparar (Rabino primeiro / Eu
+  primeiro — o "ouvir a pessoa antes do rabino" dele) e "No fim da frase:
+  Parar | Seguir" (Seguir é o padrão: o Treino de sempre, que continua sozinho,
+  decisão de 26/08).
+- **Velocidade e repetição são as do PRÓPRIO Treino**: os botões daqui tocam nos
+  `#speedToggle`/`#repeatToggle` escondidos. Uma conta só.
+- **Só a frase selecionada fica em destaque** (ele, na foto: o "Yitgadal" aceso
+  que sobrava da reza). O `.active` da reza é apagado por CSS enquanto a barra
+  está aberta — por classe ele voltava, porque o SYNC re-acende sozinho.
+  Enquanto o Rabino desta barra fala, acende a palavra dele (`.pratica-palavra`).
+- **Tocar numa palavra toca só ela** (e leva à frase dela), na captura, antes
+  do balão — é o "treino por palavra" sem botão novo.
+- Entrar no Treino continua voltando à primeira frase, como sempre foi.
+- **Margem do fim da frase: 50 ms.** Com 300 ms a frase 1 parava 0,11 s antes
+  do fim da voz (o teste pegou).
+- A comparação antes/depois, em foto, está em `treino-antes-depois.png` (não
+  commitado; é para ele ver).
+
+### v78 — a PROPOSTA C, com as duas regras dele (03/12)
+
+Ele ainda achava a barra única com informação demais. A crítica de UX (sete
+ideias ao mesmo tempo; a velocidade, escolhida uma vez, ocupando uma linha;
+botões parecidos lado a lado) levou à proposta C: **dois botões grandes e mais
+nada**. Ele sugeriu *"quando entra abre tudo e na hora que roda o rabino ou
+grava fica a proposta C"* — e o risco disso é a tela pular (foi o que o fez
+tirar o cabeçalho que fechava no play, v65: *"elimina-se assim a tela
+rezando"*). Saiu com duas regras, e o teste cobra as duas:
+
+1. **Os dois botões grandes nunca saem do lugar.** Os ajustes moram ACIMA do
+   topo (✕ · ‹ Frase › · ⚙); a barra cresce para cima. Medido: a posição do
+   Ouvir e do Gravar é a mesma com os ajustes abertos, recolhidos e depois de
+   gravar (quando o lugar do Ouvir vira o "Rabino e eu").
+2. **Ao entrar no Treino os ajustes vêm abertos; o primeiro toque em Ouvir ou
+   Gravar os recolhe, e só o ⚙ os reabre.** Nunca reabrem sozinhos.
+
+Antes de gravar: ▶ Ouvir o Rabino · ● Gravar. Depois: ▶ Rabino e eu (ou
+"Eu e o Rabino", conforme a ordem no ⚙) · ↺ Gravar de novo. O "Minha voz"
+sozinho saiu. A frase de privacidade mora dentro dos ajustes.
+
+Achado pelo teste: ao fim da comparação o botão continuava dizendo "Parar"
+meio segundo (o respiro antes do "acabou"), e um toque ali PARAVA em vez de
+recomeçar. Agora o fim do Comparar não espera.
+
+### Avisos de pronúncia — ESTACIONADO por decisão dele (03/12)
+
+Ele quer o app dizendo *"Você pronunciou errado o 'shemêh'"* — é, nas palavras
+dele, "o importante". Levantado e NÃO feito, a pedido dele ("deixamos assim por
+enquanto"):
+- reconhecedor de voz comum (iPhone, Google, Whisper) não serve: aramaico
+  litúrgico, e ele "corrige" para a palavra mais parecida;
+- o caminho que pode funcionar: modelo que escreve os SONS (fonemas), comparado
+  com a transliteração dele e com o que o mesmo modelo ouve na voz do Rabino
+  (a régua), palavra a palavra, usando os tempos do sync/;
+- custo: o modelo não roda no iPhone → servidor → a voz sai do aparelho (muda a
+  privacidade; teria de ser opcional e explicado) e há custo mensal;
+- antes de qualquer app: teste no computador com 10 frases certas e 10 erradas
+  de propósito gravadas por ele, medindo achados E falsos alarmes.
+O que é seguro e ficou oferecido: avisos de gravação (baixa, cortada) e de
+ritmo (rápido/devagar, pausa), tudo no aparelho.
