@@ -33,7 +33,7 @@
   // Para ligar, ponha aqui o endereco que o Cloudflare deu, entre as aspas —
   // algo como 'https://contador-kadish.SEU-NOME.workers.dev'.
   // Passo a passo em contador-cloudflare/COMO-LIGAR.md.
-  const ENDERECO_GERAL = '';
+  const ENDERECO_GERAL = 'https://contador-kadish.erezchalom.workers.dev';   // ligado em 03/12
 
   function ler() {
     try {
