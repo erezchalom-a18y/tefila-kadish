@@ -3276,7 +3276,7 @@
 //
 // A trava do sessionStorage existe para nao entrar em laco de recarga se algum
 // dia os dois numeros discordarem por engano.
-const VERSAO = '2026-12-08 · 79';
+const VERSAO = '2026-12-08 · 80';
 // Escreve a versao nos DOIS lugares a partir da mesma constante — no alto da
 // tela e nos Ajustes. Escrever a mao nos dois ja fez os dois discordarem.
 document.addEventListener('DOMContentLoaded', () => {
@@ -7065,12 +7065,14 @@ function pintarPasso() {
 }
 
 function abrirPassos(de) {
+  try { if (window.Contador && Contador.tela) Contador.tela('comousar'); } catch (e) {}   // v80
   passoAtual = 0;
   document.body.classList.add('em-passos');
   pintarPasso();
 }
 
 function fecharPassos() {
+  setTimeout(contarTela, 0);   // v80 — saiu do passo a passo: volta a contar a tela de baixo
   document.body.classList.remove('em-passos');
   apagarAceso();
   passoAtual = -1;
@@ -7148,6 +7150,16 @@ function pintarMenu() {
       if (b.id === aceso) b.setAttribute('aria-current', 'page');
       else b.removeAttribute('aria-current');
     }
+  } catch (e) {}
+  contarTela();
+}
+/* v80 — o contador de telas usa A MESMA conta do item aceso: e ela que sabe
+   onde a pessoa esta. Uma conta so; o contador nunca pergunta isso a outro. */
+const TELA_DO_MENU = { mpPassos: 'comousar', mpPessoas: 'porquem', mpKadish: 'oque', mpOnde: 'onderezar', mpAjustes: 'ajustes' };
+function contarTela() {
+  try {
+    const t = menuAberto ? TELA_DO_MENU[menuAberto] : (typeof state !== 'undefined' && state.modoTreino ? 'treino' : 'kadish');
+    if (t && window.Contador && Contador.tela) Contador.tela(t);
   } catch (e) {}
 }
 
@@ -8815,6 +8827,7 @@ function toggleModoTreino() {
   document.body.classList.toggle('modo-treino', state.modoTreino);
   // v79 — o contador de uso: uma entrada no Treino (falha calada)
   if (state.modoTreino) { try { if (window.Contador && Contador.uso) Contador.uso('treino'); } catch (e) {} }
+  contarTela();   // v80 — reza <-> Treino e troca de tela
   const repeatBtn = document.getElementById('repeatBtn');
   const repCount = document.getElementById('repCount');
   if (state.modoTreino) {
@@ -9562,6 +9575,7 @@ document.getElementById('consentAccept').addEventListener('click', () => {
 // v76 — uma abertura por carregamento, so para quem ja aceitou (o Contador
 // pergunta). Falha calada: o contador nunca pode atrapalhar quem reza.
 try { if (window.Contador && Contador.abriu) Contador.abriu(); } catch (e) {}
+contarTela();   // v80 — a primeira tela e o Kadish
 document.getElementById('consentDecline').addEventListener('click', () => {
   localStorage.setItem('tefila_consent', 'minimal');
   document.getElementById('consentBanner').classList.remove('show');

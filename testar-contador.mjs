@@ -258,6 +258,27 @@ confere('100 ao mesmo tempo dao 100', t2.total === 100, 'deu ' + t2.total);
   const colDia = env5.DB.db.prepare("SELECT name FROM pragma_table_info('diario')").all().map(c => c.name);
   confere('o dia a dia NAO tem aparelho, pais, cidade nem hora', JSON.stringify(colDia) === '["dia","evento","n"]', colDia.join(', '));
   confere('sem a chave o relatorio de uso nao sai', (await worker.fetch(pedido('GET', undefined, { caminho: '/aparelhos' }), env5)).status === 403);
+  // --- as telas (v80): "em que paginas, por quanto tempo"
+  await post({ evento: 'tela', aparelho: A, tela: 'ajustes', segundos: 40, nova: true });
+  await post({ evento: 'tela', aparelho: A, tela: 'ajustes', segundos: 20, nova: false });
+  await post({ evento: 'tela', aparelho: A, tela: 'ajustes', segundos: 5, nova: true });
+  await post({ evento: 'tela', aparelho: B, tela: 'ajustes', segundos: 0, nova: true });
+  await post({ evento: 'tela', aparelho: A, tela: 'porquem', segundos: 90, nova: true });
+  await post({ evento: 'tela', aparelho: A, tela: 'pagina-inventada', segundos: 30, nova: true });   // lixo
+  await post({ evento: 'tela', aparelho: A, tela: 'kadish', segundos: 99999, nova: true });          // lixo
+  await post({ evento: 'tela', aparelho: FANTASMA, tela: 'ajustes', segundos: 10, nova: true });     // nunca abriu
+  await post({ evento: 'abriu', aparelho: A, plataforma: 'iphone', instalado: true });               // pelo app instalado
+  const r2 = await worker.fetch(pedido('GET', undefined, { caminho: '/aparelhos?k=' + CHAVE }), env5);
+  const d2 = await r2.json();
+  const telas = Object.fromEntries((d2.telas || []).map(l => [l[0], l.slice(1)]));
+  confere('telas: pessoas, visitas e tempo somados por tela', JSON.stringify(telas.ajustes) === '[2,3,65]' && JSON.stringify(telas.porquem) === '[1,1,90]',
+    JSON.stringify(d2.telas));
+  confere('tela inventada, tempo absurdo ou aparelho que nunca abriu ficam de fora', !telas['pagina-inventada'] && !telas.kadish && d2.pessoas === 2,
+    JSON.stringify(d2.telas));
+  confere('entradas pelo app instalado: contadas (3 aberturas de A com instalado)', d2.aberturasApp === 3, 'aberturasApp=' + d2.aberturasApp);
+  const colTela = env5.DB.db.prepare("SELECT name FROM pragma_table_info('telas')").all().map(c => c.name);
+  confere('a tabela das telas NAO tem dia, hora, cidade nem nome', JSON.stringify(colTela) === '["aparelho","tela","vezes","segundos"]', colTela.join(', '));
+
   const pub = await (await worker.fetch(pedido('GET'), env5)).json();
   confere('os totais publicos continuam sem uso, tempo ou aparelho', !('segundos' in pub) && !('dias' in pub) && !JSON.stringify(pub).includes(A));
 }

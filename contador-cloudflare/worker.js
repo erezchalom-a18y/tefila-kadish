@@ -61,6 +61,7 @@
  *                                              -> soma 1 abertura do aparelho.
  *   POST /  {evento: 'tempo', aparelho, segundos} -> soma o tempo no app.
  *   POST /  {evento: 'uso', aparelho, uso: 'comecou'|'treino'|'gravou'}
+ *   POST /  {evento: 'tela', aparelho, tela, segundos, nova} -> tempo numa tela (v80)
  *   GET  /                                     -> os totais (somas), publicos.
  *   GET  /aparelhos?k=CHAVE                    -> a lista por aparelho, so com a chave.
  *
@@ -158,6 +159,24 @@ async function somarUso(env, aparelho, uso) {
   return true;
 }
 
+// ---- as telas do app (v80) ----
+const TELAS = ['kadish', 'treino', 'comousar', 'porquem', 'oque', 'onderezar', 'ajustes', 'aprender'];
+async function somarTela(env, aparelho, dados) {
+  if (!TELAS.includes(dados.tela) || typeof aparelho !== 'string' || !APARELHO.test(aparelho)) return false;
+  const s = inteiro(dados.segundos, 0, 14400);
+  if (s === null) return false;
+  const nova = dados.nova === true ? 1 : 0;
+  if (!s && !nova) return false;
+  // so aparelho que ja abriu o app: nao se inventa aparelho por uma tela
+  const existe = await env.DB.prepare('SELECT 1 AS ok FROM aparelhos WHERE aparelho = ?').bind(aparelho).first();
+  if (!existe) return false;
+  await env.DB.prepare(
+    `INSERT INTO telas (aparelho, tela, vezes, segundos) VALUES (?, ?, ?, ?)
+     ON CONFLICT (aparelho, tela) DO UPDATE SET vezes = vezes + excluded.vezes, segundos = segundos + excluded.segundos`
+  ).bind(aparelho, dados.tela, nova, s).run();
+  return true;
+}
+
 const diasAtras = (n) => new Date(Date.now() - n * 86400000).toISOString().slice(0, 10);
 
 async function listaDeAparelhos(env) {
@@ -174,8 +193,8 @@ async function listaDeAparelhos(env) {
   // o dia a dia dos ultimos 90 dias: eventos do `diario`, Kadishim da
   // `contagem` (todos, inclusive de quem nao tem numero) e aparelhos novos
   const dias = {};
-  const dia = (d) => (dias[d] = dias[d] || { dia: d, aberturas: 0, kadishim: 0, novos: 0, segundos: 0, comecados: 0, treinos: 0, gravacoes: 0 });
-  const ev = { abertura: 'aberturas', segundos: 'segundos', comecou: 'comecados', treino: 'treinos', gravou: 'gravacoes' };
+  const dia = (d) => (dias[d] = dias[d] || { dia: d, aberturas: 0, aberturasApp: 0, kadishim: 0, novos: 0, segundos: 0, comecados: 0, treinos: 0, gravacoes: 0 });
+  const ev = { abertura: 'aberturas', abertura_app: 'aberturasApp', segundos: 'segundos', comecou: 'comecados', treino: 'treinos', gravou: 'gravacoes' };
   for (const l of ((await env.DB.prepare('SELECT dia, evento, n FROM diario WHERE dia >= ?').bind(d90).all()).results || [])) {
     if (ev[l.evento]) dia(l.dia)[ev[l.evento]] += l.n;
   }
@@ -187,9 +206,17 @@ async function listaDeAparelhos(env) {
   const plat = {};
   for (const l of linhas) { const k = l.plataforma || 'desconhecido'; plat[k] = (plat[k] || 0) + 1; }
 
+  const telas = ((await env.DB.prepare(
+    `SELECT tela, COUNT(*) AS pessoas, SUM(vezes) AS vezes, SUM(segundos) AS segundos
+     FROM telas GROUP BY tela ORDER BY pessoas DESC, vezes DESC`).all()).results || [])
+    .map(l => [l.tela, l.pessoas, l.vezes, l.segundos]);
+  const app = await env.DB.prepare("SELECT SUM(n) AS n FROM diario WHERE evento = 'abertura_app'").first();
+
   return {
     pessoas: linhas.length,
     aberturas: soma('aberturas'),
+    aberturasApp: (app && app.n) || 0,
+    telas,
     kadishim: soma('kadishim'),
     segundos: soma('segundos'),
     ativos7: conta(l => l.ultimo_dia >= d7),
@@ -322,11 +349,14 @@ export default {
           if (await somarAparelho(env, aparelho, pais, 'aberturas')) {
             await detalhesDaAbertura(env, aparelho, dados);
             await somarDia(env, 'abertura', 1);
+            if (dados.instalado === true) await somarDia(env, 'abertura_app', 1);   // entrou pelo app instalado
           }
         } else if (dados && dados.evento === 'tempo') {
           await somarTempo(env, aparelho, dados.segundos);
         } else if (dados && dados.evento === 'uso') {
           await somarUso(env, aparelho, dados.uso);
+        } else if (dados && dados.evento === 'tela') {
+          await somarTela(env, aparelho, dados);
         } else if (dados && dados.evento) {
           // evento desconhecido: nao soma nada (nem como Kadish)
         } else if (await somar(env, dados, pais, cidade) && aparelho !== undefined) {

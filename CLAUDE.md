@@ -4879,3 +4879,22 @@ cadastros, lixo recusado, aparelho que nunca abriu não vira linha, dia a dia,
 O banco de mentira do teste passou a responder `meta.changes`, como o D1 de
 verdade. Provado que sabe reprovar: tirando a exigência da versão 2 do aviso,
 ele acusa o envio de quem só tinha aceitado o aviso velho.
+
+### v80 — páginas, tempo em cada uma, salvaram como app (08/12)
+
+Ele: *"quantos acessos teve, em que páginas por quanto tempo, quantos salvaram
+como app, quantos entraram no app"*.
+- **A tela de agora sai da MESMA conta do item aceso do menu** (`pintarMenu` →
+  `contarTela`): kadish, treino, comousar (passo a passo), porquem, oque,
+  onderezar, ajustes, e `aprender` (a página aprender.html passou a carregar o
+  contador.js). Tempo só com a página visível; o pedaço sai ao trocar de tela,
+  ao esconder o app e a cada 5 min; `nova` marca a visita.
+- Cloudflare: tabela `telas` (aparelho · tela · vezes · segundos — sem dia,
+  hora, cidade ou nome), `migracao-2026-12-08-telas.sql` para o banco que já
+  existe; e o `diario` ganhou `abertura_app` (entradas pelo ícone salvo).
+- Não mudou o aviso de privacidade: ele já diz "como este aparelho usa o app —
+  quantas vezes abre, por quanto tempo". **Acessos e páginas contam só quem
+  aceitou** — a promessa a quem toca "Apenas o essencial". O painel diz isso.
+- `testar-uso.mjs`: as telas saem com o nome certo e cada visita conta uma vez.
+  Achado no caminho: o teste tinha "escondido" a página num passo anterior e
+  nunca a mostrava de novo — escondida, o certo é contar zero, e ele contou.

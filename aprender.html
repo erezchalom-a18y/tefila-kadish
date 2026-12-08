@@ -52,6 +52,10 @@
 <main id="conteudo"><p style="color:var(--fraco)">carregando…</p></main>
 <footer id="rodape"></footer>
 
+<!-- v80: o contador de telas ("em que paginas, por quanto tempo"). So conta
+     em aparelho que aceitou o aviso novo; falha calada. -->
+<script src="./contador.js"></script>
+<script>try { if (window.Contador && Contador.tela) Contador.tela('aprender'); } catch (e) {}</script>
 <script>
 const esc = s => String(s ?? '').replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 const lingua = new URLSearchParams(location.search).get('lang')

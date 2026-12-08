@@ -170,6 +170,42 @@
     relogioTempo = setInterval(() => { if (document.visibilityState === 'visible') enviarTempo(); }, 5 * 60 * 1000);
   }
 
+  // ---- em que tela, e por quanto tempo (v80) ----
+  // Ele: "em que paginas, por quanto tempo". A tela de agora e o tempo nela,
+  // contado so com a pagina VISIVEL. O pedaco sai ao trocar de tela, ao
+  // esconder o app e a cada 5 minutos; "nova" marca a primeira vez que aquela
+  // entrada na tela e enviada (e o que soma uma visita).
+  let telaAtual = null, telaInicio = null, telaNova = false, telaLigada = false;
+  const visivel = () => typeof document === 'undefined' || document.visibilityState === 'visible';
+  function enviarTela() {
+    if (!telaAtual) return;
+    const agora = Date.now();
+    const seg = telaInicio === null ? 0 : Math.round((agora - telaInicio) / 1000);
+    telaInicio = visivel() ? agora : null;
+    const ap = aparelho();
+    if (!ap) { telaNova = false; return; }
+    if (!seg && !telaNova) return;
+    enviar({ evento: 'tela', aparelho: ap, tela: telaAtual, segundos: Math.min(seg, 14400), nova: telaNova });
+    telaNova = false;
+  }
+  function ligarTela() {
+    if (telaLigada || typeof document === 'undefined') return;
+    telaLigada = true;
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') { if (telaAtual && telaInicio === null) telaInicio = Date.now(); }
+      else enviarTela();
+    });
+    addEventListener('pagehide', enviarTela);
+    setInterval(() => { if (visivel()) enviarTela(); }, 5 * 60 * 1000);
+  }
+  /** A pessoa foi para outra tela. A mesma tela de novo nao conta outra visita. */
+  function tela(nome) {
+    if (!nome || nome === telaAtual) return;
+    enviarTela();
+    telaAtual = nome; telaNova = true; telaInicio = visivel() ? Date.now() : null;
+    ligarTela();
+  }
+
   /** Um uso do app: 'comecou' (um Kadish), 'treino', 'gravou'. Sem numero, nada sai. */
   function uso(qual) {
     const ap = aparelho();
@@ -288,7 +324,7 @@
     } catch (e) { return null; }
   }
 
-  raiz.Contador = { registrar, vigiar, resumo, ler, zerar, geral, abriu, aparelho, uso, aceitar, aceitou,
+  raiz.Contador = { registrar, vigiar, resumo, ler, zerar, geral, abriu, aparelho, uso, tela, aceitar, aceitou,
                     precisaDoAviso, plataforma, instalado, cadastrados, ENDERECO_GERAL };
 })(typeof window !== 'undefined' ? window : globalThis);
 

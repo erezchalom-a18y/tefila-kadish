@@ -61,7 +61,9 @@ async function abrir({ consent, versao, memoriais, viewport = { width: 375, heig
   });
   const erros = [];
   pag.on('pageerror', e => erros.push(String(e)));
-  await pag.goto(`${BASE}/engine.html?n=chabad&t=yatom&audio=mp3&lang=${lang}${busca}`);
+  // so o documento: as fontes do Google as vezes demoram, e a pergunta aqui e outra.
+  // Quem garante que o app esta pronto e a espera do SYNC logo abaixo.
+  await pag.goto(`${BASE}/engine.html?n=chabad&t=yatom&audio=mp3&lang=${lang}${busca}`, { waitUntil: 'domcontentloaded' });
   await pag.waitForFunction(() => window.SYNC && SYNC.ativo(), null, { timeout: 15000 });
   await pag.waitForTimeout(1800);
   return { ctx, pag, enviados, erros };
@@ -110,9 +112,23 @@ const esconder = (pag) => pag.evaluate(() => {
   const tempo = enviados.find(e => e.evento === 'tempo');
   confere('ao esconder o app, o tempo na tela sai em segundos', tempo && tempo.segundos >= 3 && tempo.segundos < 120 && tempo.aparelho === ab.aparelho, JSON.stringify(tempo));
 
+  // telas (v80): sair do Treino e passear pelo menu — com a pagina VISIVEL de
+  // novo (o passo do tempo, acima, a escondeu; escondida, o certo e contar zero)
+  await pag.evaluate(() => { Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true }); document.dispatchEvent(new Event('visibilitychange')); });
+  await pag.click('#treinoToggle'); await pag.waitForTimeout(300);
+  for (const id of ['mpAjustes', 'mpOnde', 'mpRezar']) { await pag.click('#' + id); await pag.waitForTimeout(1300); }
+  await esconder(pag); await pag.waitForTimeout(300);
+  const telas = enviados.filter(e => e.evento === 'tela');
+  const vistas = [...new Set(telas.map(e => e.tela))];
+  confere('as telas visitadas saem com o nome certo (kadish, treino, ajustes, onderezar)',
+    ['kadish', 'treino', 'ajustes', 'onderezar'].every(t => vistas.includes(t)), JSON.stringify(telas));
+  const aj = telas.filter(e => e.tela === 'ajustes');
+  confere('cada visita conta uma vez, com o tempo em segundos', aj.filter(e => e.nova).length === 1 && aj.reduce((s, e) => s + e.segundos, 0) >= 1,
+    JSON.stringify(aj));
+
   const tudo = JSON.stringify(enviados);
   confere('o NOME cadastrado em "Por quem rezo" nunca sai do aparelho', !tudo.includes('Secreto') && !tudo.includes('Outro Nome'));
-  confere('nada de hora, cidade ou texto de tela nos envios', enviados.every(e => Object.keys(e).every(k => ['evento', 'aparelho', 'plataforma', 'instalado', 'cadastrados', 'segundos', 'uso', 'nussach', 'tipo', 'lingua'].includes(k))), tudo);
+  confere('nada de hora, cidade ou texto de tela nos envios', enviados.every(e => Object.keys(e).every(k => ['evento', 'aparelho', 'plataforma', 'instalado', 'cadastrados', 'segundos', 'uso', 'nussach', 'tipo', 'lingua', 'tela', 'nova'].includes(k))), tudo);
   confere('nenhum erro na pagina', erros.length === 0, erros.join(' | '));
   await ctx.close();
 }
@@ -135,7 +151,8 @@ const esconder = (pag) => pag.evaluate(() => {
   await pag.waitForTimeout(1200);
   await pag.click('#treinoToggle'); await pag.waitForTimeout(300);
   await pag.waitForTimeout(3200); await esconder(pag); await pag.waitForTimeout(300);
-  confere('"Apenas o essencial": nenhum numero de aparelho, abertura, uso ou tempo sai',
+  await pag.click('#mpAjustes'); await pag.waitForTimeout(400); await esconder(pag); await pag.waitForTimeout(300);
+  confere('"Apenas o essencial": nenhum numero de aparelho, abertura, uso, tela ou tempo sai',
     !enviados.some(e => e.aparelho || e.evento), JSON.stringify(enviados));
   await ctx.close();
 }

@@ -105,6 +105,14 @@ CREATE TABLE IF NOT EXISTS diario (
   n      INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (dia, evento)
 );
+
+CREATE TABLE IF NOT EXISTS telas (
+  aparelho TEXT    NOT NULL,
+  tela     TEXT    NOT NULL,
+  vezes    INTEGER NOT NULL DEFAULT 0,
+  segundos INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (aparelho, tela)
+);
 ```
 
 Se aparecer algo como *Query executed successfully*, deu certo.

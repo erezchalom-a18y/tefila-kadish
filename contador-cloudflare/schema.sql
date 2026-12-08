@@ -72,3 +72,15 @@ CREATE TABLE IF NOT EXISTS diario (
   n      INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (dia, evento)
 );
+
+-- As telas do app (08/12, v80). DECISAO DELE: "em que paginas, por quanto
+-- tempo". Uma linha por aparelho e tela: quantas vezes entrou e quantos segundos
+-- ficou. Sem dia, sem hora, sem cidade: "aparelho X ficou 4 min em Ajustes" nao
+-- diz quando, nem quem.
+CREATE TABLE IF NOT EXISTS telas (
+  aparelho TEXT    NOT NULL,
+  tela     TEXT    NOT NULL,
+  vezes    INTEGER NOT NULL DEFAULT 0,
+  segundos INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (aparelho, tela)
+);

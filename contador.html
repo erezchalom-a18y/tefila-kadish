@@ -104,6 +104,9 @@
 const NOMES = { ashkenaz:'Ashkenaz', chabad:'Chabad', sefard:'Sefard', sefaradi:'Sefaradi',
                 yatom:'Yatom (do enlutado)', derabanan:'DeRabanan',
                 pt:'português', en:'inglês', es:'espanhol', fr:'francês', it:'italiano', de:'alemão', ru:'russo', he:'hebraico',
+                // as telas do app (v80)
+                kadish:'O Kadish (reza)', treino:'Treino', comousar:'Como usar', porquem:'Por quem rezo',
+                oque:'O que é?', onderezar:'Onde rezar', ajustes:'Ajustes', aprender:'Página “Aprender”',
                 iphone:'iPhone', ipad:'iPad', android:'Android', computador:'Computador', outro:'Outro', desconhecido:'Ainda não informado' };
 const PAISES = { BR:'Brasil', IL:'Israel', US:'Estados Unidos', PT:'Portugal', AR:'Argentina', FR:'França', DE:'Alemanha',
                  IT:'Itália', ES:'Espanha', GB:'Reino Unido', CA:'Canadá', RU:'Rússia', UA:'Ucrânia', MX:'México', UY:'Uruguai',
@@ -201,7 +204,7 @@ function ultimosDias(lista, n) {
   const out = [];
   for (let i = n - 1; i >= 0; i--) {
     const dia = new Date(Date.now() - i * 86400000).toISOString().slice(0, 10);
-    out.push(Object.assign({ dia, aberturas: 0, kadishim: 0, novos: 0, segundos: 0, comecados: 0, treinos: 0, gravacoes: 0 }, por[dia] || {}));
+    out.push(Object.assign({ dia, aberturas: 0, aberturasApp: 0, kadishim: 0, novos: 0, segundos: 0, comecados: 0, treinos: 0, gravacoes: 0 }, por[dia] || {}));
   }
   return out;
 }
@@ -263,6 +266,8 @@ function desenharUso(res, g) {
        ${tile('Tempo total no app', tempo(d.segundos), '')}
        ${tile('Tempo médio por pessoa', tempo(p ? d.segundos / p : 0), '')}
        ${tile('Por acesso, em média', tempo(d.aberturas ? d.segundos / d.aberturas : 0), '')}
+       ${tile('Salvaram como app', num(d.instalados), pct(d.instalados, p) + ' das pessoas · ícone na tela inicial')}
+       ${tile('Entradas pelo app salvo', num(d.aberturasApp), pct(d.aberturasApp, d.aberturas) + ' dos acessos · o resto pelo navegador')}
      </div>
 
      <h2 class="sec">do começo ao fim</h2>
@@ -279,14 +284,24 @@ function desenharUso(res, g) {
        ${colunas('Kadishim ditos até o fim', dias30, 'kadishim', { total: `${num(soma('kadishim'))} no período` })}
        ${colunas('Pessoas novas', dias30, 'novos', { total: `${num(soma('novos'))} no período` })}
        ${colunas('Tempo no app', dias30, 'segundos', { formata: tempo, total: `${tempo(soma('segundos'))} no período` })}
+       ${colunas('Entradas pelo app salvo', dias30, 'aberturasApp', { total: `${num(soma('aberturasApp'))} no período` })}
      </div>
+
+     <h2 class="sec">páginas do app</h2>
+     <p class="sub">Em que telas as pessoas entram e quanto tempo ficam em cada uma.</p>
+     <div class="cartao">${barras((d.telas || []).map(([t, pe, vz, sg]) =>
+        [nome(t), pe, `${num(pe)} <small>${pe === 1 ? 'pessoa' : 'pessoas'}</small>`,
+         `${num(vz)} ${vz === 1 ? 'visita' : 'visitas'} · ${tempo(sg)} no total · ${tempo(vz ? sg / vz : 0)} por visita`]), { max: p || 1 })}</div>
+     ${(d.telas || []).length ? `<details class="cartao" style="margin-top:-4px"><summary>ver em tabela</summary><div class="rolar"><table>
+        <tr><th>tela</th><th class="n">pessoas</th><th class="n">visitas</th><th class="n">tempo total</th><th class="n">por visita</th></tr>` +
+        d.telas.map(([t, pe, vz, sg]) => `<tr><td>${esc(nome(t))}</td><td class="n">${num(pe)}</td><td class="n">${num(vz)}</td><td class="n">${esc(tempo(sg))}</td><td class="n">${esc(tempo(vz ? sg / vz : 0))}</td></tr>`).join('') +
+        `</table></div></details>` : ''}
 
      <h2 class="sec">como usam</h2>
      <div class="cartao">${barras([
         ['Entraram no Treino', d.usaramTreino || 0, `${num(d.usaramTreino)} <small>· ${pct(d.usaramTreino, p)}</small>`, `${num(d.uso && d.uso.treinos)} vezes`],
         ['Gravaram a própria voz', d.gravaram || 0, `${num(d.gravaram)} <small>· ${pct(d.gravaram, p)}</small>`, `${num(d.uso && d.uso.gravacoes)} gravações`],
         ['Cadastraram alguém em “Por quem rezo”', d.cadastraram || 0, `${num(d.cadastraram)} <small>· ${pct(d.cadastraram, p)}</small>`, `${num(d.uso && d.uso.cadastrados)} nomes no total`],
-        ['Instalaram na tela inicial', d.instalados || 0, `${num(d.instalados)} <small>· ${pct(d.instalados, p)}</small>`],
       ], { max: p || 1 })}</div>
 
      <h2 class="sec">tipo de aparelho</h2>
@@ -305,7 +320,8 @@ function desenharUso(res, g) {
      <div class="nota">
        <p><b>“Pessoa” aqui é um aparelho</b>, identificado por um número sorteado no próprio telefone, que não diz quem é. Quem usa celular e iPad conta duas vezes; quem apaga os dados do navegador volta como aparelho novo.</p>
        <p>Só entram aqui os aparelhos que tocaram <b>“OK, prosseguir”</b> no aviso de privacidade. Quem tocou “Apenas o essencial” não aparece, mas os Kadishim dele continuam no total. Quem tinha aceitado o aviso antigo vê o aviso de novo e só passa a contar ao aceitar o novo.</p>
-       <p>Não há hora, cidade, endereço de internet nem nome nesta parte. De “Por quem rezo” chega só <b>quantos</b> nomes há, nunca os nomes. Tempo, uso e tipo de aparelho começaram a ser contados em 08/12/2026.</p>
+       <p><b>Acessos e páginas contam só esses aparelhos.</b> Quem tocou “Apenas o essencial” usa o app sem ser contado: é a promessa do aviso de privacidade. Por isso o número real de acessos é um pouco maior que o daqui.</p>
+       <p>Não há hora, cidade, endereço de internet nem nome nesta parte. De “Por quem rezo” chega só <b>quantos</b> nomes há, nunca os nomes. Tempo, uso, tipo de aparelho e páginas começaram a ser contados em 08/12/2026.</p>
      </div>`;
   ligarDicas(dias30, { segundos: tempo });
 }
