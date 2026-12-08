@@ -230,6 +230,18 @@ const entrarNoTreino = async (pag) => {
   confere('quando a comparacao acaba, o botao volta na hora (sem "Parar" sobrando)', acabou &&
     /Rabino e eu/.test(await pag.evaluate(() => document.getElementById('praticaComparar').textContent)));
 
+  // "Parar" no MEIO segundo entre as duas vozes (achado da revisao de 08/12):
+  // o Rabino acabou, a minha voz ainda nao comecou — tocar em Parar ali tem de
+  // impedir a segunda metade.
+  await tocar(pag, '#praticaComparar');
+  const noVao = await pag.waitForFunction(() => { const e = Pratica.estado(); return e.comparando && e.qual === 'rabino' && e.pausado && e.tempo > 1; },
+    null, { timeout: 8000, polling: 20 }).then(() => true).catch(() => false);
+  await pag.click('#praticaComparar');
+  await pag.waitForTimeout(1500);
+  const depoisDoVao = await est(pag);
+  confere('"Parar" entre as duas vozes impede a segunda (a minha voz nao toca)', noVao && depoisDoVao.qual === 'rabino' && !depoisDoVao.comparando,
+    JSON.stringify({ noVao, ...depoisDoVao }));
+
   // Comparar: Eu primeiro (pedido dele)
   await tocar(pag, '#praticaEngrenagem');
   await tocar(pag, '#praticaOrdem button[data-v="eu"]');

@@ -1,6 +1,6 @@
 {
  "_leia": "A sincronia que o Erez aprovou. Confira com: node trava-sincronia.mjs\nSo se regrava com autorizacao DELE, e o motivo fica no historico abaixo.\nGuarda os tempos de todas as palavras dos 8 e o codigo do modulo SYNC.",
- "gravado_em": "2026-09-03",
+ "gravado_em": "2026-12-08",
  "numeros": {
   "ashkenaz_derabanan": {
    "palavras": 118,
@@ -36,8 +36,8 @@
   }
  },
  "codigo": {
-  "linhas": 1068,
-  "marca": "f3fab475d5376b93"
+  "linhas": 1082,
+  "marca": "c9bf0a0332a425ae"
  },
  "paradas": {
   "marca": "e6abcb85804649bf"
@@ -59,6 +59,10 @@
   {
    "data": "2026-09-03",
    "motivo": "Erez, 02-03/09, segunda leva: ele conferiu a fita do sefaradi_derabanan e mandou tres arrastos de ouvido — vera para 4.81, chir'uteh para 5.24 e lana para 64.39 (recados/2026-09-02-sefaradi_derabanan.txt), que viraram ancoras. Junto com os dois do sefaradi_yatom e a transliteracao do Yitbarach nos quatro de patach."
+  },
+  {
+   "data": "2026-12-08",
+   "motivo": "08/12: a camera (rolagem) passa a seguir a palavra VISIVEL (transliteracao, hebraico ou o verso) e o verso kv, e nao so o hebraico escondido. Nenhum tempo mudou. Autorizado pelo Erez: 'Sim, pode'."
   }
  ]
 }

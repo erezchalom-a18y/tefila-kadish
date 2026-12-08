@@ -4898,3 +4898,46 @@ como app, quantos entraram no app"*.
 - `testar-uso.mjs`: as telas saem com o nome certo e cada visita conta uma vez.
   Achado no caminho: o teste tinha "escondido" a página num passo anterior e
   nunca a mostrava de novo — escondida, o certo é contar zero, e ele contou.
+
+## A tela não descia com o Kadish (08/12, v81) — e a auditoria
+
+Ele: *"quando aperto o play não vai descendo de linha… o texto não desce
+conforme o andamento do kadish"*. **Estava certo, e o defeito era antigo.** A
+câmera do SYNC (`mirar`) mirava SÓ o hebraico (`.word`). Desde que o app abre
+só com a transliteração, o hebraico fica `display:none` — sem lugar na tela,
+`getBoundingClientRect` dá zero e a página não desce. Com o hebraico ligado
+funcionava, e era assim que todas as checagens abriam o app ou nem tocavam.
+Mirava também o verso `k` (no treino por palavra é o PASSO, não o verso).
+
+**O conserto é dentro do módulo SYNC, com autorização dele ("Sim, pode"),
+registrada na `trava-sincronia.json`.** A câmera mira a palavra VISÍVEL do
+verso `kv` (transliteração ou hebraico) ou o verso inteiro (só tradução), e
+não mexe na página quando o alvo não tem lugar na tela. Nenhum tempo mudou —
+a trava conferiu as 815 palavras.
+
+**`checar-rolagem.mjs`** (nova, no workflow): toca o Kadish e cobra que a
+página desça e que a palavra acesa fique entre 10% e 75% da altura — nas 4
+combinações de camadas, no iPhone e no computador, na reza e no Treino. A
+primeira versão dela errou o nome das camadas (`hebrew` em vez de `heb`) e
+media sempre a tela de sempre; agora ela confere que a camada pedida VALEU.
+Provada contra a cópia de antes do conserto: 6 falhas, exatamente os casos sem
+hebraico.
+
+**A auditoria** teve três partes: todas as checagens (inclusive as que não
+estão no workflow), um tour tela a tela no tamanho do iPhone, e uma revisão
+independente do código da v75 à v80. A revisão achou 7 pontos, nenhum no
+Cloudflare nem de privacidade; os 6 que importam foram consertados:
+1. "Rabino e eu": o Parar no meio segundo entre as duas vozes não parava a
+   segunda (teste novo no `testar-pratica.mjs`);
+2. **iPhone: o primeiro "Ouvir o Rabino" podia ficar mudo** — o play esperava
+   o áudio carregar, fora do toque, e o iOS recusa. Agora o play sai DENTRO do
+   toque, mudo, e o som vem quando carrega. Não dá para provar no Chromium;
+   **precisa ser conferido no iPhone dele**;
+3. computador que dorme com a aba "visível" somava até 4 h falsas: pedaço de
+   tempo maior que 6 min vai fora;
+4. o tempo antes de aceitar o aviso entrava na primeira tela (teste novo no
+   `testar-uso.mjs`);
+5. o passo a passo ("Como usar") podia ser contado como outra tela;
+6. o laço que acende as palavras na gravação podia duplicar.
+Ficou de fora, por ser raro: o primeiro pedaço de tela de um aparelho novo
+pode chegar ao Cloudflare antes da abertura e se perder.

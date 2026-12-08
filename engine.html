@@ -3276,7 +3276,7 @@
 //
 // A trava do sessionStorage existe para nao entrar em laco de recarga se algum
 // dia os dois numeros discordarem por engano.
-const VERSAO = '2026-12-08 · 80';
+const VERSAO = '2026-12-08 · 81';
 // Escreve a versao nos DOIS lugares a partir da mesma constante — no alto da
 // tela e nos Ajustes. Escrever a mao nos dois ja fez os dois discordarem.
 document.addEventListener('DOMContentLoaded', () => {
@@ -7158,7 +7158,12 @@ function pintarMenu() {
 const TELA_DO_MENU = { mpPassos: 'comousar', mpPessoas: 'porquem', mpKadish: 'oque', mpOnde: 'onderezar', mpAjustes: 'ajustes' };
 function contarTela() {
   try {
-    const t = menuAberto ? TELA_DO_MENU[menuAberto] : (typeof state !== 'undefined' && state.modoTreino ? 'treino' : 'kadish');
+    // o passo a passo nao passa pelo `ir()` do menu: e ele mesmo que diz que
+    // esta aberto (revisao de 08/12 — sem isto, qualquer repintura no meio dele
+    // trocava a tela contada para 'kadish')
+    const t = document.body.classList.contains('em-passos') ? 'comousar'
+      : menuAberto ? TELA_DO_MENU[menuAberto]
+      : (typeof state !== 'undefined' && state.modoTreino ? 'treino' : 'kadish');
     if (t && window.Contador && Contador.tela) Contador.tela(t);
   } catch (e) {}
 }
@@ -10551,6 +10556,9 @@ loadFromStorage().catch(e => console.warn('Storage init:', e));
     function mirar(el) {
       if (!el) return;
       const r = el.getBoundingClientRect();
+      // elemento escondido nao tem lugar na tela: mirar nele mandaria a pagina
+      // para o alto (r.top = 0). Melhor nao mexer do que mexer errado.
+      if (!r.height && !r.width) return;
       const limite = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
       alvoRolagem = Math.max(0, Math.min(limite,
         window.scrollY + (r.top + r.height / 2) - window.innerHeight * ALTURA_DA_LEITURA));
@@ -10654,7 +10662,18 @@ loadFromStorage().catch(e => console.warn('Storage init:', e));
       acesoVerso = kv; acesoPalavra = wi;
       // o texto da tela vem do mesmo JSON: verso kv, palavra wi
       highlightWord(kv, wi);
-      mirar(document.querySelector(`.word[data-vi="${k}"][data-wi="${wi}"]`));
+      // A CAMERA SEGUE A PALAVRA QUE ESTA NA TELA (08/12, autorizado por ele:
+      // "Sim, pode"). Ate aqui ela mirava SO o hebraico (.word) — e desde que o
+      // app abre so com a transliteracao, o hebraico fica escondido, sem lugar
+      // na tela, e a pagina nao descia: "quando aperto o play nao vai descendo
+      // de linha". E mirava o verso `k`, que no treino por palavra e o PASSO, e
+      // nao o verso. Agora: a palavra visivel do verso `kv` (transliteracao ou
+      // hebraico), ou o verso inteiro quando so a traducao esta na tela.
+      // Nenhum tempo muda: muda so para onde a pagina rola.
+      const visivel = (e) => e && e.getClientRects().length > 0;
+      mirar([`.twrd[data-vi="${kv}"][data-wi="${wi}"]`, `.word[data-vi="${kv}"][data-wi="${wi}"]`]
+              .map(q => document.querySelector(q)).find(visivel)
+            || document.querySelector(`#main .verse[data-idx="${kv}"]`));
     }
 
     async function montar() {
@@ -11394,15 +11413,17 @@ loadFromStorage().catch(e => console.warn('Storage init:', e));
     if (chave) document.querySelectorAll(`#main [data-vi="${vi}"][data-wi="${wi}"]:not(.phrase)`)
       .forEach(e => e.classList.add('pratica-palavra'));
   }
+  let acompanhando = false;
   function acompanhar() {
-    if (som.paused || som.dataset.qual !== 'rabino') { acender(null); return; }
+    if (som.paused || som.dataset.qual !== 'rabino') { acompanhando = false; acender(null); return; }
     const t = som.currentTime;
     const f = lista[atual];
     const w = (window.SYNC && SYNC.fita ? SYNC.fita() : []).find(x => f && x.k === f.k && t >= x.start && t < x.end);
     acender(w ? w.k : null, w ? w.wi : null);
     requestAnimationFrame(acompanhar);
   }
-  som.addEventListener('playing', () => requestAnimationFrame(acompanhar));
+  // um laco so: cada 'playing' (inclusive depois de engasgar) abria outro
+  som.addEventListener('playing', () => { if (!acompanhando) { acompanhando = true; requestAnimationFrame(acompanhar); } });
 
   function pintarSeg(id, valor) {
     $(id).querySelectorAll('button').forEach(b => b.classList.toggle('ativo', b.dataset.v === String(valor)));
@@ -11486,10 +11507,17 @@ loadFromStorage().catch(e => console.warn('Storage init:', e));
     if (som.dataset.qual !== 'rabino' || som.src !== src) { som.src = src; som.dataset.qual = 'rabino'; }
     depois = entao || null;
     estado(T('tocando'));
+    // NO iPHONE O PLAY TEM DE NASCER DENTRO DO TOQUE (revisao de 08/12). Com o
+    // audio ainda nao carregado, o play esperava o `loadedmetadata` — fora do
+    // toque — e o iOS recusa ou nem carrega: o primeiro "Ouvir o Rabino" ficava
+    // mudo. Agora o play sai na hora, MUDO, e a busca e o som vem quando ele
+    // carregar. O pedacinho do comeco tocado mudo nao se ouve.
+    if (som.readyState < 1) { som.muted = true; const p0 = som.play(); if (p0 && p0.catch) p0.catch(() => {}); }
     quandoPronto(() => {
-      if (ficha !== fichaSom) return;
+      if (ficha !== fichaSom) { som.muted = false; return; }
       som.playbackRate = vel;
       som.currentTime = ini;
+      som.muted = false;
       // +150 ms: depois do fim da voz ha 320 a 760 ms de silencio ate a frase
       // seguinte (medido nas 153 fronteiras); a folga nao corta a ultima silaba.
       const FOLGA = 0.15;
@@ -11577,8 +11605,10 @@ loadFromStorage().catch(e => console.warn('Storage init:', e));
     pararTudo();
     comparando = true; pintar();
     const fim = () => { comparando = false; pintar(); };
-    if (ordem === 'eu') tocarEu(() => tocarFrase(fim));
-    else tocarFrase(() => setTimeout(() => tocarEu(fim, 0), 500));
+    // a segunda metade so toca se ninguem tocou "Parar" no meio (revisao de
+    // 08/12: no meio segundo entre as duas vozes, o Parar nao parava a segunda)
+    if (ordem === 'eu') tocarEu(() => { if (comparando) tocarFrase(fim); });
+    else tocarFrase(() => setTimeout(() => { if (comparando) tocarEu(fim, 0); }, 500));
   }
 
   function tipoDeGravacao() {

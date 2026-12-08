@@ -92,6 +92,9 @@ jobs:
       - name: testar-uso.mjs (o que sai para o contador: so o que o aviso diz)
         run: node testar-uso.mjs http://127.0.0.1:8896/tefila-kadish
 
+      - name: checar-rolagem.mjs (a tela desce junto com o Kadish, em cada combinacao de camadas)
+        run: node checar-rolagem.mjs http://127.0.0.1:8896/tefila-kadish
+
       - name: testar-treino-escolhida.mjs (no Treino, o play comeca na palavra tocada)
         run: node testar-treino-escolhida.mjs http://127.0.0.1:8896/tefila-kadish
 

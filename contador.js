@@ -85,6 +85,9 @@
   }
   function aceitar() {
     try { localStorage.setItem('tefila_consent', 'full'); localStorage.setItem('tefila_consent_versao', VERSAO_DO_AVISO); } catch (e) {}
+    // o tempo ANTES do aceite nao e contado: a tela de agora recomeca do zero,
+    // como visita nova (revisao de 08/12)
+    if (telaAtual) { telaInicio = visivel() ? Date.now() : null; telaNova = true; }
   }
 
   function aparelho() {
@@ -150,14 +153,18 @@
   // bloquear a tela, fechar) e a cada 5 minutos — no iPhone uma aba escondida
   // pode ser morta sem aviso, e o que nao foi enviado se perderia.
   let inicioVisivel = null, relogioTempo = null;
+  const LIMITE_PEDACO = 6 * 60;   // 5 min do relogio + folga
   function enviarTempo() {
     if (inicioVisivel === null) return;
     const agora = Date.now();
     const seg = Math.round((agora - inicioVisivel) / 1000);
     inicioVisivel = (typeof document !== 'undefined' && document.visibilityState === 'visible') ? agora : null;
     const ap = aparelho();
-    if (!ap || seg < 3) return;
-    enviar({ evento: 'tempo', aparelho: ap, segundos: Math.min(seg, 14400) });
+    // O envio e a cada 5 min com a pagina visivel; um pedaco bem maior que isso
+    // so acontece quando o computador DORMIU com a aba "visivel" (fechar a tampa
+    // nem sempre avisa). Esse tempo nao foi de uso: vai fora (revisao de 08/12).
+    if (!ap || seg < 3 || seg > LIMITE_PEDACO) return;
+    enviar({ evento: 'tempo', aparelho: ap, segundos: seg });
   }
   function medirTempo() {
     if (relogioTempo || typeof document === 'undefined') return;
@@ -180,12 +187,13 @@
   function enviarTela() {
     if (!telaAtual) return;
     const agora = Date.now();
-    const seg = telaInicio === null ? 0 : Math.round((agora - telaInicio) / 1000);
+    let seg = telaInicio === null ? 0 : Math.round((agora - telaInicio) / 1000);
+    if (seg > LIMITE_PEDACO) seg = 0;   // dormiu: conta a visita, nao o sono
     telaInicio = visivel() ? agora : null;
     const ap = aparelho();
     if (!ap) { telaNova = false; return; }
     if (!seg && !telaNova) return;
-    enviar({ evento: 'tela', aparelho: ap, tela: telaAtual, segundos: Math.min(seg, 14400), nova: telaNova });
+    enviar({ evento: 'tela', aparelho: ap, tela: telaAtual, segundos: seg, nova: telaNova });
     telaNova = false;
   }
   function ligarTela() {

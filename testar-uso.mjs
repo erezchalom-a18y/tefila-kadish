@@ -79,10 +79,15 @@ const esconder = (pag) => pag.evaluate(() => {
   const { ctx, pag, enviados, erros } = await abrir({ memoriais: { lista: [{ id: 'p1', name: NOME_SECRETO }, { id: 'p2', name: 'Outro Nome' }], atual: 'p1' } });
   confere('aparelho novo: o aviso de privacidade aparece', await banner(pag));
   confere('antes de responder, nada de uso sai', enviados.length === 0, JSON.stringify(enviados));
+  await pag.waitForTimeout(3500);   // lendo o aviso antes de responder: esse tempo NAO pode contar
   const texto = await pag.evaluate(() => document.querySelector('#consentBanner [data-i18n="consent_text"]').textContent);
   confere('o aviso diz que conta tempo, Treino e tipo de aparelho', /por quanto tempo/.test(texto) && /Treino/.test(texto) && /tipo de aparelho/.test(texto), texto);
   await pag.click('#consentAccept');
   await pag.waitForTimeout(500);
+  await pag.click('#mpKadish'); await pag.waitForTimeout(300); await pag.click('#mpRezar'); await pag.waitForTimeout(300);
+  const primeiraTela = enviados.find(e => e.evento === 'tela' && e.tela === 'kadish');
+  confere('o tempo antes de aceitar o aviso nao conta na primeira tela', primeiraTela && primeiraTela.nova && primeiraTela.segundos <= 2,
+    JSON.stringify(primeiraTela));
   const ab = enviados.find(e => e.evento === 'abriu');
   confere('aceito: a abertura sai com o numero do aparelho', !!ab && /^[0-9a-f]{12}$/.test(ab.aparelho || ''), JSON.stringify(enviados));
   confere('a abertura leva tipo de aparelho, instalado e QUANTAS pessoas cadastradas',
