@@ -4831,3 +4831,51 @@ enquanto"):
   de propósito gravadas por ele, medindo achados E falsos alarmes.
 O que é seguro e ficou oferecido: avisos de gravação (baixa, cortada) e de
 ritmo (rápido/devagar, pausa), tudo no aparelho.
+
+## O painel do contador e o USO do app (08/12, v79)
+
+Ele: *"quero incluir uma página com contadores, número de acessos, tempo dentro
+do app, se leu kadish, de onde… o máximo de informações relevantes"*. Perguntei
+o que passaria a ser contado (cada item muda o aviso de privacidade) e ele
+escolheu os quatro: **tempo no app, como usam, tipo de aparelho, dia a dia**.
+
+**O que sai do aparelho, e só com o número sorteado (aceite do aviso NOVO):**
+- na abertura: tipo de aparelho (iphone/ipad/android/computador/outro — nunca
+  modelo), se está instalado na tela inicial, e **quantas** pessoas há em "Por
+  quem rezo" (o número; o nome nunca sai — o `testar-uso.mjs` cadastra um nome
+  e procura por ele em todos os pedidos);
+- `tempo`: segundos com a página VISÍVEL, enviados ao esconder o app e a cada
+  5 minutos (no iPhone a aba escondida pode morrer sem aviso). 1 s a 4 h por
+  envio; o resto é lixo;
+- `uso`: `comecou` (o áudio tocando a partir do começo, uma vez por passagem —
+  comparado com os que terminam, diz quantos param no meio), `treino` (entrar
+  no Treino), `gravou` (gravar a própria voz: o fato, nunca o áudio).
+
+**O aviso de privacidade mudou nas 8 línguas** e ganhou versão:
+`tefila_consent_versao = '2'`. Quem tinha aceitado o aviso velho (que só falava
+de aberturas) **vê o aviso de novo** e não manda nada de uso até aceitar o novo.
+"Apenas o essencial" continua sem número e sem uso. Uma conta só para "precisa
+do aviso?": `Contador.precisaDoAviso()`, usada pelo banner e pelo
+`aVezEDeOutro()` do convite de instalar.
+
+**No Cloudflare:** a tabela `aparelhos` ganhou 7 colunas e há uma tabela nova,
+`diario` (dia · evento · n — sem aparelho, país, cidade nem hora). Um banco que
+já existe precisa da `contador-cloudflare/migracao-2026-12-08.sql` ANTES do
+worker novo. O `GET /aparelhos?k=` devolve o relatório inteiro (ativos 7/30
+dias, voltaram, do começo ao fim, uso, tipos de aparelho, os últimos 90 dias).
+Os totais públicos (`GET /`) não mudaram e continuam sem nada de uso.
+
+**A página (`contador.html`)** foi refeita seguindo o método de dataviz: uma cor
+só (latão) para quantidade, barras finas saindo de uma base, número em letra
+sem serifa, valor ao lado de cada barra, dica ao passar o dedo e "ver em
+tabela" em cada gráfico do dia a dia, modo escuro próprio. Os gráficos são
+desenhados na largura REAL do cartão: reduzidos para caber, as datas do eixo
+davam ~6 px no celular.
+
+**Testes:** `testar-contador.mjs` (+15: tempo, uso, tipo, instalado, número de
+cadastros, lixo recusado, aparelho que nunca abriu não vira linha, dia a dia,
+`diario` sem aparelho, relatório fechado sem senha, totais públicos sem uso) e
+`testar-uso.mjs` (novo, no workflow: o que SAI do navegador, pedido a pedido).
+O banco de mentira do teste passou a responder `meta.changes`, como o D1 de
+verdade. Provado que sabe reprovar: tirando a exigência da versão 2 do aviso,
+ele acusa o envio de quem só tinha aceitado o aviso velho.

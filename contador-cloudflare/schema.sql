@@ -36,6 +36,12 @@ CREATE TABLE IF NOT EXISTS cidades (
 -- telefone, que nao diz quem e a pessoa, e so existe em quem aceitou o aviso
 -- de privacidade com "OK, prosseguir".
 --
+-- Desde 08/12 (v79, decisao dele) tambem: quantos segundos o aparelho passou no
+-- app (soma), o TIPO de aparelho (iphone/ipad/android/computador/outro), se o
+-- app foi instalado na tela inicial, e quantas vezes comecou um Kadish, entrou
+-- no Treino, gravou a propria voz, e QUANTAS pessoas cadastrou em "Por quem
+-- rezo" (so o numero; o nome nunca sai do aparelho).
+--
 -- O que NAO tem aqui, de proposito: IP, hora, cidade, nome. Aparelho + cidade
 -- + dia apontaria para uma pessoa numa cidade pequena — a mesma razao que
 -- deixou a tabela das cidades sem dia.
@@ -47,5 +53,22 @@ CREATE TABLE IF NOT EXISTS aparelhos (
   primeiro_dia TEXT    NOT NULL,
   ultimo_dia   TEXT    NOT NULL,
   aberturas    INTEGER NOT NULL DEFAULT 0,
-  kadishim     INTEGER NOT NULL DEFAULT 0
+  kadishim     INTEGER NOT NULL DEFAULT 0,
+  segundos     INTEGER NOT NULL DEFAULT 0,
+  plataforma   TEXT    NOT NULL DEFAULT '',
+  instalado    INTEGER NOT NULL DEFAULT 0,
+  comecados    INTEGER NOT NULL DEFAULT 0,
+  treinos      INTEGER NOT NULL DEFAULT 0,
+  gravacoes    INTEGER NOT NULL DEFAULT 0,
+  cadastrados  INTEGER NOT NULL DEFAULT 0
+);
+
+-- O dia a dia (08/12, v79). DECISAO DELE: "acessos dia a dia, tempo dentro do
+-- app, como usam". Uma linha por dia e por evento, e so a soma: nao ha aparelho,
+-- pais, cidade nem hora aqui. "Dia 08/12, 14 aberturas" nao aponta para ninguem.
+CREATE TABLE IF NOT EXISTS diario (
+  dia    TEXT    NOT NULL,
+  evento TEXT    NOT NULL,
+  n      INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (dia, evento)
 );

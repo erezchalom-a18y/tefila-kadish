@@ -2,238 +2,364 @@
 <html lang="pt-BR"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Kadishim ditos · Tefilá</title>
+<title>Contador · Kadish</title>
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<!--
+  O PAINEL DO CONTADOR (08/12, v79). Ele: "quero incluir uma pagina com
+  contadores, numero de acessos, tempo dentro do app, se leu kadish, de onde...
+  o maximo de informacoes relevantes sobre como o app esta sendo usado".
+
+  Duas fontes, e a pagina diz de qual veio cada numero:
+   - os TOTAIS de todo mundo (GET /), publicos: Kadishim, pais, cidade, lingua,
+     tradicao, tipo. Sao somas — nao ha o que voltar a uma pessoa;
+   - o USO (GET /aparelhos?k=SENHA), so com a senha: pessoas (aparelhos),
+     ativos, tempo, do comeco ao fim, Treino, gravacao, "Por quem rezo", tipo de
+     aparelho, o dia a dia. So de quem tocou "OK, prosseguir" no aviso novo.
+
+  Os graficos seguem o metodo de dataviz: uma cor so (latao) para quantidade,
+  barras finas com ponta arredondada saindo de uma linha de base, eixo discreto,
+  numero em letra sem serifa, valor ao lado de cada barra, dica ao passar o dedo
+  e a tabela por baixo de cada grafico do dia a dia. Nunca dois eixos.
+-->
 <style>
-  :root{--fundo:#f4ede0;--cartao:#fbf7ef;--linha:#ddd3c0;--txt:#2a1f15;--fraco:#6b6153;--brass:#8b6a3e}
+  :root{color-scheme:light;
+    --fundo:#f4ede0;--cartao:#fbf7ef;--linha:#e3d9c6;--grade:#e9e0cf;--txt:#2a1f15;--fraco:#6b6153;
+    --marca:#8b6a3e;--trilho:#efe6d4;--alerta:#9b2c2c;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  @media (prefers-color-scheme: dark){
+    :root:where(:not([data-theme="light"])){color-scheme:dark;
+      --fundo:#1d1813;--cartao:#26201a;--linha:#3a3128;--grade:#332b23;--txt:#efe6d6;--fraco:#b5a891;
+      --marca:#c9a46a;--trilho:#2f2820;--alerta:#e58a8a}
+  }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  body{margin:0;background:var(--fundo);color:var(--txt);
-       font:17px/1.6 Georgia,"Times New Roman",serif;padding:0 0 60px}
-  header{padding:18px 20px 14px;border-bottom:1px solid var(--linha);
-         display:flex;align-items:center;gap:14px}
-  a.voltar{color:var(--brass);text-decoration:none;white-space:nowrap}
-  h1{font-size:20px;margin:0;font-weight:600}
-  main{max-width:640px;margin:0 auto;padding:22px 20px}
-  .grande{font-size:64px;line-height:1;color:var(--brass);font-weight:600;text-align:center;margin:10px 0 4px}
-  .legenda{text-align:center;color:var(--fraco);margin-bottom:26px}
-  section{background:var(--cartao);border:1px solid var(--linha);border-radius:12px;
-          padding:18px 20px;margin-bottom:16px}
-  section h2{font-size:17px;margin:0 0 12px;color:var(--fraco);font-weight:600;
-             letter-spacing:.04em;text-transform:uppercase}
-  table{width:100%;border-collapse:collapse}
-  td{padding:7px 0;border-bottom:1px solid var(--linha)}
-  tr:last-child td{border-bottom:none}
-  td.n{text-align:right;font-variant-numeric:tabular-nums;color:var(--brass);font-weight:600}
-  .nota{font-size:15px;color:var(--fraco);background:var(--cartao);border:1px dashed var(--linha);
-        border-radius:12px;padding:16px 18px;margin-top:20px}
-  button{font:inherit;font-size:15px;background:transparent;border:1px solid var(--linha);
-         color:var(--fraco);border-radius:9px;padding:10px 16px;cursor:pointer}
-  .vazio{color:var(--fraco);text-align:center;padding:24px 0}
+  body{margin:0;background:var(--fundo);color:var(--txt);font:17px/1.55 Georgia,"Times New Roman",serif;padding:0 0 60px}
+  header{padding:16px 20px 12px;border-bottom:1px solid var(--linha);display:flex;align-items:center;gap:14px;
+         position:sticky;top:0;background:var(--fundo);z-index:5}
+  a.voltar{color:var(--marca);text-decoration:none;white-space:nowrap}
+  header h1{font-size:20px;margin:0;font-weight:600}
+  header .quando{margin-left:auto;color:var(--fraco);font-size:13px;font-family:var(--sans)}
+  main{max-width:760px;margin:0 auto;padding:18px 16px}
+  h2.sec{font-size:13px;letter-spacing:.09em;text-transform:uppercase;color:var(--fraco);font-weight:600;
+         font-family:var(--sans);margin:30px 0 10px}
+  .sub{color:var(--fraco);font-size:15px;margin:-4px 0 12px}
+  .cartao{background:var(--cartao);border:1px solid var(--linha);border-radius:14px;padding:16px 18px;margin-bottom:12px}
+  .heroi{text-align:center;padding:8px 0 4px}
+  .heroi .n{font-family:var(--sans);font-size:64px;font-weight:600;line-height:1;color:var(--txt)}
+  .heroi .r{color:var(--fraco);margin-top:6px}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+  .tile{background:var(--cartao);border:1px solid var(--linha);border-radius:12px;padding:12px 14px}
+  .tile .r{font-size:13px;color:var(--fraco);font-family:var(--sans);line-height:1.3}
+  .tile .v{font-family:var(--sans);font-size:26px;font-weight:600;margin-top:4px;line-height:1.1}
+  .tile .x{font-size:12.5px;color:var(--fraco);font-family:var(--sans);margin-top:2px}
+  /* lista de barras: nome · barra · valor */
+  .barras{display:flex;flex-direction:column;gap:9px}
+  .barra{display:grid;grid-template-columns:minmax(90px,38%) 1fr auto;align-items:center;gap:10px;font-size:15px}
+  .barra .nm{overflow-wrap:anywhere;line-height:1.25}
+  .barra .nm small{color:var(--fraco);font-size:12.5px;display:block}
+  .barra .tr{height:12px;position:relative}
+  .barra .tr i{position:absolute;left:0;top:0;bottom:0;background:var(--marca);border-radius:0 4px 4px 0;min-width:2px}
+  .barra .vl{font-family:var(--sans);font-variant-numeric:tabular-nums;font-weight:600;font-size:14px;text-align:right;white-space:nowrap}
+  .barra .vl small{color:var(--fraco);font-weight:400}
+  /* colunas do dia a dia */
+  .multi{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+  .graf h3{font-size:15px;margin:0;font-weight:600}
+  .graf .tot{font-family:var(--sans);font-size:13px;color:var(--fraco);margin:0 0 8px}
+  .graf svg{display:block;width:100%;height:auto;overflow:visible}
+  .graf .eixo{font:11px var(--sans);fill:var(--fraco)}
+  .graf rect.alvo{fill:transparent;cursor:pointer}
+  .graf path.col{fill:var(--marca)}
+  .graf path.col.on{opacity:.75}
+  details{margin-top:8px;font-size:14px}
+  details summary{cursor:pointer;color:var(--fraco);font-family:var(--sans);font-size:13px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  td,th{padding:6px 4px;border-bottom:1px solid var(--grade);text-align:left;font-weight:400}
+  th{color:var(--fraco);font-family:var(--sans);font-size:12.5px}
+  td.n,th.n{text-align:right;font-family:var(--sans);font-variant-numeric:tabular-nums}
+  .rolar{overflow-x:auto}
+  .dica{position:fixed;pointer-events:none;background:var(--txt);color:var(--fundo);font:13px/1.35 var(--sans);
+        padding:6px 9px;border-radius:8px;z-index:20;white-space:nowrap;display:none}
+  .nota{font-size:14.5px;color:var(--fraco);border:1px dashed var(--linha);border-radius:12px;padding:12px 16px;margin-top:12px}
+  .nota p{margin:0 0 8px}.nota p:last-child{margin:0}
+  button{font:inherit;font-size:15px;background:transparent;border:1px solid var(--linha);color:var(--fraco);
+         border-radius:9px;padding:9px 14px;cursor:pointer}
+  .vazio{color:var(--fraco);text-align:center;padding:14px 0}
+  code{font-size:13px}
 </style></head>
 <body>
 <header>
   <a class="voltar" href="./">‹ voltar</a>
-  <h1>Kadishim ditos</h1>
+  <h1>Contador</h1>
+  <span class="quando" id="quando"></span>
 </header>
-<main id="corpo"></main>
-<main id="corpoGeral"></main>
+<main>
+  <div id="uso"></div>
+  <div id="todos"></div>
+  <div id="local"></div>
+</main>
+<div class="dica" id="dica" role="tooltip"></div>
 
 <script src="./contador.js"></script>
 <script>
 const NOMES = { ashkenaz:'Ashkenaz', chabad:'Chabad', sefard:'Sefard', sefaradi:'Sefaradi',
-                yatom:'Yatom (do enlutado)', derabanan:'deRabanan',
-                pt:'português', en:'inglês', es:'espanhol', fr:'francês',
-                it:'italiano', de:'alemão', ru:'russo', he:'hebraico' };
-const esc = s => String(s ?? '').replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+                yatom:'Yatom (do enlutado)', derabanan:'DeRabanan',
+                pt:'português', en:'inglês', es:'espanhol', fr:'francês', it:'italiano', de:'alemão', ru:'russo', he:'hebraico',
+                iphone:'iPhone', ipad:'iPad', android:'Android', computador:'Computador', outro:'Outro', desconhecido:'Ainda não informado' };
+const PAISES = { BR:'Brasil', IL:'Israel', US:'Estados Unidos', PT:'Portugal', AR:'Argentina', FR:'França', DE:'Alemanha',
+                 IT:'Itália', ES:'Espanha', GB:'Reino Unido', CA:'Canadá', RU:'Rússia', UA:'Ucrânia', MX:'México', UY:'Uruguai',
+                 CL:'Chile', AU:'Austrália', ZA:'África do Sul', BE:'Bélgica', CH:'Suíça', NL:'Holanda', XX:'país não informado' };
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const nome = k => NOMES[k] || k;
-
-function tabela(titulo, pares) {
-  if (!pares.length) return '';
-  return `<section><h2>${esc(titulo)}</h2><table>` +
-    pares.map(([k, n]) => `<tr><td>${esc(nome(k))}</td><td class="n">${n}</td></tr>`).join('') +
-    '</table></section>';
+const pais = c => PAISES[c] || c;
+const num = n => Number(n || 0).toLocaleString('pt-BR');
+const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '—';
+const diaBR = s => s ? new Date(s + 'T12:00:00').toLocaleDateString('pt-BR') : '—';
+const diaCurto = s => s ? new Date(s + 'T12:00:00').toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) : '';
+function tempo(seg) {
+  seg = Math.round(seg || 0);
+  if (seg < 60) return seg + ' s';
+  const m = Math.round(seg / 60);
+  if (m < 60) return m + ' min';
+  const h = Math.floor(m / 60), r = m % 60;
+  return h + ' h' + (r ? ' ' + r + ' min' : '');
 }
 
-function desenhar() {
-  const r = Contador.resumo();
-  const dia = d => d ? new Date(d).toLocaleDateString('pt-BR') : '—';
-  let h = `<div class="grande">${r.total}</div>
-           <div class="legenda">${r.total === 1 ? 'Kadish dito neste aparelho' : 'Kadishim ditos neste aparelho'}</div>`;
-  if (!r.total) {
-    h += `<div class="vazio">Ainda nenhum. Um Kadish é contado quando o áudio chega ao fim.</div>`;
-  } else {
-    h += tabela('por nussach', r.porNussach);
-    h += tabela('por tipo', r.porTipo);
-    h += tabela('por língua da tela', r.porLingua);
-    h += `<section><h2>quando</h2><table>
-            <tr><td>primeiro</td><td class="n">${esc(dia(r.primeiro))}</td></tr>
-            <tr><td>último</td><td class="n">${esc(dia(r.ultimo))}</td></tr>
-            <tr><td>dias diferentes</td><td class="n">${r.dias}</td></tr>
-          </table></section>`;
-  }
-  h += `<div class="nota">
-    <p><b>Esta conta é só deste aparelho.</b> Fica guardada aqui dentro, não sai para
-       servidor nenhum e não identifica ninguém. Se você abrir o app noutro celular,
-       a conta lá começa do zero.</p>
-    <p style="margin-bottom:0">Envio para o total geral:
-       <b>${Contador.ENDERECO_GERAL ? 'ligado' : 'desligado'}</b></p>
-  </div>
-  <p style="text-align:center;margin-top:22px"><button id="zerar">Zerar a conta deste aparelho</button></p>`;
-  document.getElementById('corpo').innerHTML = h;
-  const b = document.getElementById('zerar');
-  if (b) b.onclick = () => {
-    if (confirm('Zerar a contagem deste aparelho? Não dá para desfazer.')) { Contador.zerar(); desenhar(); }
-  };
-}
-desenhar();
+// ---------- componentes ----------
+const tile = (rotulo, valor, extra) => `<div class="tile"><div class="r">${esc(rotulo)}</div><div class="v">${valor}</div>${extra ? `<div class="x">${extra}</div>` : ''}</div>`;
 
-// ---------- O total de todo mundo ----------
-// So aparece quando o contador geral do Cloudflare estiver ligado. Enquanto
-// estiver desligado, a pagina explica o que falta em vez de mostrar zero.
-const PAISES = { BR:'Brasil', IL:'Israel', US:'Estados Unidos', PT:'Portugal', AR:'Argentina',
-                 FR:'França', DE:'Alemanha', IT:'Itália', ES:'Espanha', GB:'Reino Unido',
-                 CA:'Canadá', RU:'Rússia', UA:'Ucrânia', MX:'México', UY:'Uruguai',
-                 CL:'Chile', AU:'Austrália', ZA:'África do Sul', BE:'Bélgica',
-                 CH:'Suíça', NL:'Holanda', XX:'país não informado' };
-const paisNome = c => PAISES[c] || c;
-
-async function desenharGeral() {
-  const alvo = document.getElementById('corpoGeral');
-  if (!Contador.ENDERECO_GERAL) {
-    alvo.innerHTML = `<div class="nota">
-      <p><b>O total geral ainda não está ligado.</b> O GitHub Pages só entrega arquivo;
-         não tem onde guardar a contagem de todo mundo. O programinha do Cloudflare
-         já está escrito e conferido, esperando você criar a conta.</p>
-      <p style="margin-bottom:0">Passo a passo, em português:
-         <code>contador-cloudflare/COMO-LIGAR.md</code></p></div>`;
-    return;
-  }
-  alvo.innerHTML = `<p style="text-align:center;color:var(--fraco)">buscando o total de todo mundo…</p>`;
-  const g = await Contador.geral();
-  if (!g) {
-    alvo.innerHTML = `<div class="nota" style="margin-top:0">
-      <p style="margin-bottom:0">Não consegui falar com o contador geral agora.
-         A conta deste aparelho, acima, continua valendo.</p></div>`;
-    return;
-  }
-  const linhas = (titulo, pares, nomeDe) => pares.length ? `<section><h2>${esc(titulo)}</h2><table>` +
-    pares.map(([k, n]) => `<tr><td>${esc(nomeDe(k))}</td><td class="n">${n}</td></tr>`).join('') +
-    '</table></section>' : '';
-
-  // POR CIDADE. Vem em trios [cidade, pais, quantos] — o pais vai junto porque
-  // ha Belem no Brasil e Belem em Israel, e sem ele as duas viram uma linha so
-  // aos olhos de quem le. A lista NAO tem dia, e isso e decisao de privacidade
-  // escrita no schema.sql: "cidade X, dia tal, 1 Kadish" e quase um nome numa
-  // cidade pequena.
-  // Quando o Cloudflare nao souber a cidade, a secao inteira nao aparece — em
-  // vez de uma tabela vazia, que pareceria defeito.
-  const cidades = (trios) => (trios && trios.length)
-    ? `<section><h2>por cidade</h2><table>` +
-      trios.map(([cidade, pais, n]) =>
-        `<tr><td>${esc(cidade)}<span style="color:var(--fraco)"> · ${esc(paisNome(pais))}</span></td>` +
-        `<td class="n">${n}</td></tr>`).join('') +
-      '</table></section>'
-    : '';
-  alvo.innerHTML =
-    `<h2 style="text-align:center;color:var(--fraco);font-size:15px;letter-spacing:.1em;
-                text-transform:uppercase;margin:34px 0 0">de todo mundo</h2>
-     <div class="grande">${g.total}</div>
-     <div class="legenda">${g.total === 1 ? 'Kadish dito' : 'Kadishim ditos'}` +
-       (g.desde ? ` desde ${esc(new Date(g.desde + 'T12:00:00').toLocaleDateString('pt-BR'))}` : '') +
-     `</div>` +
-     cidades(g.porCidade) +
-     linhas('por país', g.porPais, paisNome) +
-     linhas('por língua', g.porLingua, nome) +
-     linhas('por nussach', g.porNussach, nome) +
-     linhas('por tipo', g.porTipo, nome) +
-     `<div class="nota"><p>Estes números são só contagem: país, nussach, tipo, língua
-        e dia. Não há endereço de internet, aparelho nem nome — não existe o que
-        voltar a uma pessoa.</p>
-      <p style="margin-bottom:0">A lista de cidades é guardada <b>sem o dia</b>, de
-        propósito: “cidade X, no dia tal, 1 Kadish” é quase um nome numa cidade
-        pequena. Sem o dia, ela diz apenas que já rezaram dali.</p></div>` +
-     `<div id="corpoAparelhos"></div>`;
-  desenharAparelhos();
+/** Lista de barras horizontais, uma cor so. itens: [nome, valor, rotuloDoValor?, subtitulo?] */
+function barras(itens, { max } = {}) {
+  if (!itens.length) return '<div class="vazio">Ainda nada.</div>';
+  const topo = max || Math.max(...itens.map(i => i[1]), 1);
+  return '<div class="barras">' + itens.map(([nm, v, rot, sub]) =>
+    `<div class="barra"><div class="nm">${esc(nm)}${sub ? `<small>${esc(sub)}</small>` : ''}</div>` +
+    `<div class="tr" aria-hidden="true"><i style="width:${(v / topo * 100).toFixed(1)}%"></i></div>` +
+    `<div class="vl">${rot ?? num(v)}</div></div>`).join('') + '</div>';
 }
 
-// ---------- Pessoas: aparelho por aparelho (v76) ----------
-// Decisao dele em 02/12: "quantas pessoas acessaram, quantos acessos de cada
-// pessoa" — com numero por aparelho. A lista so sai do Worker com a chave
-// (segredo CHAVE_CONTADOR). A chave chega UMA vez pelo endereco (?k=...),
-// fica guardada SO neste aparelho e sai do endereco na hora, para nao ficar
-// na barra nem ir parar num print.
+/** Colunas por dia (ultimos N dias), com dica ao passar o dedo e a tabela por baixo. */
+let grafId = 0;
+function colunas(titulo, dias, campo, { formata = num, total } = {}) {
+  const id = 'g' + (++grafId);
+  // A largura e a do CARTAO na tela, em pixels de verdade: se o desenho fosse
+  // reduzido para caber, as datas e o "max." encolheriam junto (no celular davam
+  // ~6px). Assim a letra do eixo fica nos 11px que foram escritos.
+  const W = larguraDoGrafico(), H = 150, TOP = 14, BASE = 128;
+  const max = Math.max(...dias.map(d => d[campo]), 0);
+  const escala = max > 0 ? (BASE - TOP) / max : 0;
+  const slot = W / dias.length, larg = Math.min(16, Math.max(3, slot - 2));
+  let cols = '', alvos = '';
+  dias.forEach((d, i) => {
+    const v = d[campo], h = v * escala, x = i * slot + (slot - larg) / 2;
+    if (v > 0) {
+      const r = Math.min(4, h, larg / 2);
+      cols += `<path class="col" data-i="${i}" d="M${x},${BASE} V${BASE - h + r} Q${x},${BASE - h} ${x + r},${BASE - h} H${x + larg - r} Q${x + larg},${BASE - h} ${x + larg},${BASE - h + r} V${BASE} Z"/>`;
+    }
+    alvos += `<rect class="alvo" data-i="${i}" x="${i * slot}" y="0" width="${slot}" height="${BASE}"><title>${esc(diaBR(d.dia))}: ${esc(formata(v))}</title></rect>`;
+  });
+  const meio = Math.floor(dias.length / 2);
+  const eixo = `<line x1="0" y1="${BASE + .5}" x2="${W}" y2="${BASE + .5}" stroke="var(--grade)" stroke-width="1"/>` +
+    `<text class="eixo" x="0" y="${BASE + 16}">${esc(diaCurto(dias[0].dia))}</text>` +
+    `<text class="eixo" x="${W / 2}" y="${BASE + 16}" text-anchor="middle">${esc(diaCurto(dias[meio].dia))}</text>` +
+    `<text class="eixo" x="${W}" y="${BASE + 16}" text-anchor="end">${esc(diaCurto(dias[dias.length - 1].dia))}</text>` +
+    (max > 0 ? `<text class="eixo" x="0" y="9">máx. ${esc(formata(max))}</text>` : '');
+  const tabela = `<details><summary>ver em tabela</summary><div class="rolar"><table><tr><th>dia</th><th class="n">${esc(titulo.toLowerCase())}</th></tr>` +
+    dias.slice().reverse().filter(d => d[campo] > 0).map(d => `<tr><td>${esc(diaBR(d.dia))}</td><td class="n">${esc(formata(d[campo]))}</td></tr>`).join('') +
+    '</table></div></details>';
+  return `<div class="cartao graf" id="${id}" data-campo="${campo}"><h3>${esc(titulo)}</h3><p class="tot">${total ?? ''}</p>` +
+    `<svg viewBox="0 -2 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(titulo)} por dia, últimos ${dias.length} dias">${eixo}${cols}${alvos}</svg>${tabela}</div>`;
+}
+function ligarDicas(dias, formatos) {
+  const dica = document.getElementById('dica');
+  document.querySelectorAll('.graf').forEach(g => {
+    const campo = g.dataset.campo, f = formatos[campo] || num;
+    const mostrar = (ev) => {
+      const r = ev.target.closest('rect.alvo'); if (!r) return;
+      const i = +r.dataset.i, d = dias[i];
+      g.querySelectorAll('path.col').forEach(p => p.classList.toggle('on', +p.dataset.i === i));
+      dica.textContent = diaBR(d.dia) + ' · ' + f(d[campo]);
+      const x = (ev.touches ? ev.touches[0].clientX : ev.clientX), y = (ev.touches ? ev.touches[0].clientY : ev.clientY);
+      dica.style.display = 'block';
+      dica.style.left = Math.min(innerWidth - dica.offsetWidth - 8, Math.max(8, x - dica.offsetWidth / 2)) + 'px';
+      dica.style.top = Math.max(8, y - 44) + 'px';
+    };
+    const esconder = () => { dica.style.display = 'none'; g.querySelectorAll('path.col.on').forEach(p => p.classList.remove('on')); };
+    g.querySelectorAll('rect.alvo').forEach(r => { r.addEventListener('pointerenter', mostrar); r.addEventListener('pointermove', mostrar); r.addEventListener('pointerleave', esconder); });
+  });
+}
+
+function larguraDoGrafico() {
+  const m = document.querySelector('main');
+  const util = (m ? m.clientWidth : innerWidth) - 32;          // o recheio do main
+  const duas = util >= 2 * 300 + 12;                            // o grid poe dois lado a lado
+  return Math.max(220, Math.round((duas ? (util - 12) / 2 : util) - 38));   // menos o recheio do cartao
+}
+
+/** Os ultimos n dias, um por um, preenchendo com zero os dias sem nada. */
+function ultimosDias(lista, n) {
+  const por = Object.fromEntries((lista || []).map(d => [d.dia, d]));
+  const out = [];
+  for (let i = n - 1; i >= 0; i--) {
+    const dia = new Date(Date.now() - i * 86400000).toISOString().slice(0, 10);
+    out.push(Object.assign({ dia, aberturas: 0, kadishim: 0, novos: 0, segundos: 0, comecados: 0, treinos: 0, gravacoes: 0 }, por[dia] || {}));
+  }
+  return out;
+}
+
+// ---------- a senha (so neste aparelho; sai do endereco na hora) ----------
 const CHAVE_LOCAL = 'tefila_chave_contador';
 (function guardarChaveDoEndereco() {
   try {
-    const u = new URL(location.href);
-    const k = u.searchParams.get('k');
-    if (k) {
-      localStorage.setItem(CHAVE_LOCAL, k);
-      u.searchParams.delete('k');
-      history.replaceState(null, '', u.pathname + (u.search || '') + u.hash);
-    }
+    const u = new URL(location.href), k = u.searchParams.get('k');
+    if (k) { localStorage.setItem(CHAVE_LOCAL, k); u.searchParams.delete('k'); history.replaceState(null, '', u.pathname + (u.search || '') + u.hash); }
   } catch (e) {}
 })();
-
-async function desenharAparelhos() {
-  const alvo = document.getElementById('corpoAparelhos');
-  if (!alvo) return;
+async function lerUso() {
   let chave = '';
   try { chave = localStorage.getItem(CHAVE_LOCAL) || ''; } catch (e) {}
-  if (!chave) {
-    alvo.innerHTML = `<div class="nota"><p style="margin-bottom:0"><b>Pessoas, aparelho por
-      aparelho:</b> abra esta página uma vez com a sua senha no fim do endereço
-      (<code>contador.html?k=SUA-SENHA</code>). Passo 4b do COMO-LIGAR.md.</p></div>`;
-    return;
-  }
-  let d = null, status = 0;
+  if (!chave || !Contador.ENDERECO_GERAL) return { semChave: !chave };
   try {
     const u = new URL(Contador.ENDERECO_GERAL);
     u.pathname = u.pathname.replace(/\/+$/, '') + '/aparelhos';
     u.searchParams.set('k', chave);
     const r = await fetch(u, { cache: 'no-store' });
-    status = r.status;
-    if (r.ok) d = await r.json();
-  } catch (e) {}
-  if (!d) {
-    alvo.innerHTML = `<div class="nota"><p style="margin-bottom:0">` + (status === 403
-      ? `A senha guardada neste aparelho não abriu a lista. Abra de novo com
-         <code>?k=</code> e a senha certa do passo 4b.`
-      : `Não consegui buscar a lista por aparelho agora.`) +
-      ` <button id="esquecerChave" style="margin-top:10px">Esquecer a senha deste aparelho</button></p></div>`;
+    if (r.status === 403) return { senhaErrada: true };
+    if (!r.ok) return { falhou: true };
+    return { d: await r.json() };
+  } catch (e) { return { falhou: true }; }
+}
+
+// ---------- 1. COMO O APP ESTA SENDO USADO (com a senha) ----------
+function desenharUso(res, g) {
+  const alvo = document.getElementById('uso');
+  if (!res.d) {
+    alvo.innerHTML = `<h2 class="sec">como o app está sendo usado</h2><div class="nota">` + (res.senhaErrada
+      ? `<p>A senha guardada neste aparelho não abriu os números de uso. Abra de novo com <code>contador.html?k=</code> e a sua senha.</p>
+         <p><button id="esquecerChave">Esquecer a senha deste aparelho</button></p>`
+      : res.semChave
+      ? `<p><b>Pessoas, acessos, tempo e uso</b> aparecem aqui quando você abre esta página uma vez com a sua senha no fim do endereço: <code>contador.html?k=SUA-SENHA</code>.</p>`
+      : `<p>Não consegui buscar os números de uso agora. Tente de novo daqui a pouco.</p>`) + `</div>`;
     const b = document.getElementById('esquecerChave');
-    if (b) b.onclick = () => { try { localStorage.removeItem(CHAVE_LOCAL); } catch (e) {} desenharAparelhos(); };
+    if (b) b.onclick = () => { try { localStorage.removeItem(CHAVE_LOCAL); } catch (e) {} iniciar(); };
     return;
   }
-  const dia = s => s ? new Date(s + 'T12:00:00').toLocaleDateString('pt-BR') : '—';
-  alvo.innerHTML =
-    `<h2 style="text-align:center;color:var(--fraco);font-size:15px;letter-spacing:.1em;
-                text-transform:uppercase;margin:34px 0 0">pessoas</h2>
-     <div class="grande">${d.pessoas}</div>
-     <div class="legenda">${d.pessoas === 1 ? 'aparelho diferente' : 'aparelhos diferentes'} ·
-       ${d.aberturas} ${d.aberturas === 1 ? 'acesso' : 'acessos'} ·
-       ${d.kadishim} ${d.kadishim === 1 ? 'Kadish' : 'Kadishim'}</div>` +
-    (d.porAparelho.length ? `<section><h2>aparelho por aparelho</h2>
-      <div style="overflow-x:auto"><table style="font-size:15px;min-width:420px">
-        <tr style="color:var(--fraco)"><td>aparelho</td><td>país</td><td>de</td><td>até</td>
-          <td class="n" style="color:var(--fraco)">acessos</td><td class="n" style="color:var(--fraco)">Kadishim</td></tr>` +
-      d.porAparelho.map(([id, pais, de, ate, ab, ka]) =>
-        `<tr><td style="font-family:monospace">${esc(id.slice(0, 6))}</td><td>${esc(paisNome(pais))}</td>` +
-        `<td>${esc(dia(de))}</td><td>${esc(dia(ate))}</td>` +
-        `<td class="n">${ab}</td><td class="n">${ka}</td></tr>`).join('') +
-      `</table></div></section>` : '') +
-    `<div class="nota"><p style="margin-bottom:0">Cada linha é <b>um aparelho</b>, não uma
-      pessoa com nome: o número é sorteado no próprio telefone e não diz quem é.
-      Uma pessoa com celular e iPad aparece duas vezes; quem apaga os dados do
-      navegador volta como aparelho novo; quem tocou “Apenas o essencial” no aviso
-      de privacidade não aparece aqui (mas os Kadishim dele continuam no total acima).
-      Não há hora, cidade nem endereço de internet nesta lista.</p></div>`;
-}
-desenharGeral();
+  const d = res.d, p = d.pessoas || 0;
+  const dias30 = ultimosDias(d.dias, 30);
+  const soma = (c) => dias30.reduce((s, x) => s + (x[c] || 0), 0);
+  const desde = (d.porAparelho || []).reduce((m, l) => (!m || l[2] < m) ? l[2] : m, '');
+  const kadTotal = g ? g.total : d.kadishim;
+  const plataformas = (d.plataformas || []).map(([k, n]) => [nome(k), n, `${num(n)} <small>· ${pct(n, p)}</small>`]);
 
-// segue o tema escolhido no app
-if (localStorage.getItem('tefila_theme') === 'claro')
-  document.body.style.background = '#fff';
+  alvo.innerHTML =
+    `<h2 class="sec">como o app está sendo usado</h2>
+     <div class="heroi"><div class="n">${num(p)}</div>
+       <div class="r">${p === 1 ? 'pessoa (aparelho) usou o app' : 'pessoas (aparelhos) usaram o app'}${desde ? ' desde ' + esc(diaBR(desde)) : ''}</div></div>
+     <div class="tiles" style="margin-top:14px">
+       ${tile('Ativas nos últimos 7 dias', num(d.ativos7), pct(d.ativos7, p) + ' das pessoas')}
+       ${tile('Ativas nos últimos 30 dias', num(d.ativos30), pct(d.ativos30, p) + ' das pessoas')}
+       ${tile('Voltaram outro dia', num(d.voltaram), pct(d.voltaram, p) + ' das pessoas')}
+       ${tile('Acessos (app aberto)', num(d.aberturas), p ? (d.aberturas / p).toFixed(1).replace('.', ',') + ' por pessoa' : '')}
+       ${tile('Kadishim ditos até o fim', num(kadTotal), 'de todo mundo')}
+       ${tile('Tempo total no app', tempo(d.segundos), '')}
+       ${tile('Tempo médio por pessoa', tempo(p ? d.segundos / p : 0), '')}
+       ${tile('Por acesso, em média', tempo(d.aberturas ? d.segundos / d.aberturas : 0), '')}
+     </div>
+
+     <h2 class="sec">do começo ao fim</h2>
+     <p class="sub">De quem abriu o app, quantos começaram a dizer um Kadish e quantos chegaram ao fim.</p>
+     <div class="cartao">${barras([
+        ['Abriram o app', p, `${num(p)} <small>· 100%</small>`],
+        ['Começaram um Kadish', d.comecaram || 0, `${num(d.comecaram)} <small>· ${pct(d.comecaram, p)}</small>`, `${num(d.uso && d.uso.comecados)} vezes`],
+        ['Disseram até o fim', d.terminaram || 0, `${num(d.terminaram)} <small>· ${pct(d.terminaram, p)}</small>`, `${num(d.kadishim)} Kadishim`],
+      ], { max: p || 1 })}</div>
+
+     <h2 class="sec">dia a dia · últimos 30 dias</h2>
+     <div class="multi">
+       ${colunas('Acessos', dias30, 'aberturas', { total: `${num(soma('aberturas'))} no período` })}
+       ${colunas('Kadishim ditos até o fim', dias30, 'kadishim', { total: `${num(soma('kadishim'))} no período` })}
+       ${colunas('Pessoas novas', dias30, 'novos', { total: `${num(soma('novos'))} no período` })}
+       ${colunas('Tempo no app', dias30, 'segundos', { formata: tempo, total: `${tempo(soma('segundos'))} no período` })}
+     </div>
+
+     <h2 class="sec">como usam</h2>
+     <div class="cartao">${barras([
+        ['Entraram no Treino', d.usaramTreino || 0, `${num(d.usaramTreino)} <small>· ${pct(d.usaramTreino, p)}</small>`, `${num(d.uso && d.uso.treinos)} vezes`],
+        ['Gravaram a própria voz', d.gravaram || 0, `${num(d.gravaram)} <small>· ${pct(d.gravaram, p)}</small>`, `${num(d.uso && d.uso.gravacoes)} gravações`],
+        ['Cadastraram alguém em “Por quem rezo”', d.cadastraram || 0, `${num(d.cadastraram)} <small>· ${pct(d.cadastraram, p)}</small>`, `${num(d.uso && d.uso.cadastrados)} nomes no total`],
+        ['Instalaram na tela inicial', d.instalados || 0, `${num(d.instalados)} <small>· ${pct(d.instalados, p)}</small>`],
+      ], { max: p || 1 })}</div>
+
+     <h2 class="sec">tipo de aparelho</h2>
+     <div class="cartao">${barras(plataformas, { max: p || 1 })}</div>
+
+     <h2 class="sec">aparelho por aparelho</h2>
+     <div class="cartao"><details><summary>${num(p)} ${p === 1 ? 'aparelho' : 'aparelhos'} — tocar para abrir a lista</summary><div class="rolar">
+       <table style="min-width:640px"><tr><th>aparelho</th><th>tipo</th><th>país</th><th>de</th><th>até</th>
+         <th class="n">acessos</th><th class="n">tempo</th><th class="n">começou</th><th class="n">Kadishim</th><th class="n">Treino</th><th class="n">gravou</th></tr>` +
+       (d.porAparelho || []).map(([id, pa, de, ate, ab, ka, seg, pl, inst, com, tr, gr]) =>
+         `<tr><td style="font-family:monospace">${esc(id.slice(0, 6))}</td><td>${esc(nome(pl || 'desconhecido'))}${inst ? ' · instalado' : ''}</td><td>${esc(pais(pa))}</td>` +
+         `<td>${esc(diaCurto(de))}</td><td>${esc(diaCurto(ate))}</td><td class="n">${num(ab)}</td><td class="n">${esc(tempo(seg))}</td>` +
+         `<td class="n">${num(com)}</td><td class="n">${num(ka)}</td><td class="n">${num(tr)}</td><td class="n">${num(gr)}</td></tr>`).join('') +
+     `</table></div></details></div>
+
+     <div class="nota">
+       <p><b>“Pessoa” aqui é um aparelho</b>, identificado por um número sorteado no próprio telefone, que não diz quem é. Quem usa celular e iPad conta duas vezes; quem apaga os dados do navegador volta como aparelho novo.</p>
+       <p>Só entram aqui os aparelhos que tocaram <b>“OK, prosseguir”</b> no aviso de privacidade. Quem tocou “Apenas o essencial” não aparece, mas os Kadishim dele continuam no total. Quem tinha aceitado o aviso antigo vê o aviso de novo e só passa a contar ao aceitar o novo.</p>
+       <p>Não há hora, cidade, endereço de internet nem nome nesta parte. De “Por quem rezo” chega só <b>quantos</b> nomes há, nunca os nomes. Tempo, uso e tipo de aparelho começaram a ser contados em 08/12/2026.</p>
+     </div>`;
+  ligarDicas(dias30, { segundos: tempo });
+}
+
+// ---------- 2. DE TODO MUNDO (publico) ----------
+function desenharTodos(g) {
+  const alvo = document.getElementById('todos');
+  if (!Contador.ENDERECO_GERAL) { alvo.innerHTML = ''; return; }
+  if (!g) { alvo.innerHTML = `<h2 class="sec">de onde e o quê</h2><div class="nota"><p>Não consegui falar com o contador geral agora.</p></div>`; return; }
+  const lista = (pares, nomeDe) => barras((pares || []).map(([k, n]) => [nomeDe(k), n]));
+  const cidades = (g.porCidade || []).map(([c, p, n]) => [c, n, null, pais(p)]);
+  alvo.innerHTML =
+    `<h2 class="sec">de onde · Kadishim ditos até o fim</h2>
+     <p class="sub">${num(g.total)} ${g.total === 1 ? 'Kadish' : 'Kadishim'} de todo mundo${g.desde ? ' desde ' + esc(diaBR(g.desde)) : ''}. A cidade vem sem o dia, de propósito.</p>
+     ${cidades.length ? `<div class="cartao"><h3 style="margin:0 0 10px;font-size:15px">Por cidade</h3>${barras(cidades)}</div>` : ''}
+     <div class="cartao"><h3 style="margin:0 0 10px;font-size:15px">Por país</h3>${lista(g.porPais, pais)}</div>
+     <h2 class="sec">o que rezam</h2>
+     <div class="multi">
+       <div class="cartao"><h3 style="margin:0 0 10px;font-size:15px">Tradição</h3>${lista(g.porNussach, nome)}</div>
+       <div class="cartao"><h3 style="margin:0 0 10px;font-size:15px">Tipo de Kadish</h3>${lista(g.porTipo, nome)}</div>
+       <div class="cartao"><h3 style="margin:0 0 10px;font-size:15px">Língua da tela</h3>${lista(g.porLingua, nome)}</div>
+     </div>`;
+}
+
+// ---------- 3. NESTE APARELHO (local) ----------
+function desenharLocal() {
+  const r = Contador.resumo();
+  document.getElementById('local').innerHTML =
+    `<h2 class="sec">neste aparelho</h2>
+     <div class="tiles">${tile('Kadishim ditos aqui', num(r.total), r.ultimo ? 'último em ' + esc(new Date(r.ultimo).toLocaleDateString('pt-BR')) : 'ainda nenhum')}
+       ${tile('Envio para o contador geral', Contador.ENDERECO_GERAL ? 'ligado' : 'desligado', '')}
+       ${tile('Este aparelho conta no uso', Contador.aceitou && Contador.aceitou() ? 'sim' : 'não', Contador.aceitou && Contador.aceitou() ? 'aceitou o aviso novo' : 'não aceitou o aviso novo')}</div>
+     <p style="text-align:center;margin-top:14px"><button id="zerar">Zerar a conta deste aparelho</button></p>`;
+  document.getElementById('zerar').onclick = () => {
+    if (confirm('Zerar a contagem deste aparelho? Não dá para desfazer.')) { Contador.zerar(); desenharLocal(); }
+  };
+}
+
+let ultimo = null;
+async function iniciar() {
+  document.getElementById('uso').innerHTML = '<p class="vazio">buscando os números…</p>';
+  const [g, res] = await Promise.all([Contador.geral(), lerUso()]);
+  ultimo = [res, g];
+  desenharUso(res, g);
+  desenharTodos(g);
+  desenharLocal();
+  document.getElementById('quando').textContent = 'atualizado ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+}
+iniciar();
+// virar o telefone muda a largura: redesenha com os mesmos numeros, sem buscar de novo
+let virando = null, larguraAntes = innerWidth;
+addEventListener('resize', () => {
+  clearTimeout(virando);
+  virando = setTimeout(() => { if (ultimo && innerWidth !== larguraAntes) { larguraAntes = innerWidth; grafId = 0; desenharUso(...ultimo); } }, 250);
+});
 </script>
 </body></html>

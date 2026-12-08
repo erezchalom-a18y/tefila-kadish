@@ -89,7 +89,21 @@ CREATE TABLE IF NOT EXISTS aparelhos (
   primeiro_dia TEXT    NOT NULL,
   ultimo_dia   TEXT    NOT NULL,
   aberturas    INTEGER NOT NULL DEFAULT 0,
-  kadishim     INTEGER NOT NULL DEFAULT 0
+  kadishim     INTEGER NOT NULL DEFAULT 0,
+  segundos     INTEGER NOT NULL DEFAULT 0,
+  plataforma   TEXT    NOT NULL DEFAULT '',
+  instalado    INTEGER NOT NULL DEFAULT 0,
+  comecados    INTEGER NOT NULL DEFAULT 0,
+  treinos      INTEGER NOT NULL DEFAULT 0,
+  gravacoes    INTEGER NOT NULL DEFAULT 0,
+  cadastrados  INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS diario (
+  dia    TEXT    NOT NULL,
+  evento TEXT    NOT NULL,
+  n      INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (dia, evento)
 );
 ```
 

@@ -3276,7 +3276,7 @@
 //
 // A trava do sessionStorage existe para nao entrar em laco de recarga se algum
 // dia os dois numeros discordarem por engano.
-const VERSAO = '2026-12-02 · 78';
+const VERSAO = '2026-12-08 · 79';
 // Escreve a versao nos DOIS lugares a partir da mesma constante — no alto da
 // tela e nos Ajustes. Escrever a mao nos dois ja fez os dois discordarem.
 document.addEventListener('DOMContentLoaded', () => {
@@ -3603,7 +3603,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 <!-- LGPD consent banner -->
 <div class="consent-banner" id="consentBanner">
-  <strong data-i18n="consent_title">Privacidade</strong> · <span data-i18n="consent_text">Este app conta os Kadishim ditos e, se você tocar em “OK, prosseguir”, também quantas vezes este aparelho abre o app — com um número sorteado no aparelho, sem seu nome. Se você cadastrar, o nome e a data do falecimento ficam só neste aparelho. Conforme LGPD/GDPR, você pode apagar tudo a qualquer momento.</span>
+  <strong data-i18n="consent_title">Privacidade</strong> · <span data-i18n="consent_text">Este app conta os Kadishim ditos e, se você tocar em “OK, prosseguir”, também como este aparelho usa o app — quantas vezes abre, por quanto tempo, se usa o Treino e que tipo de aparelho é — com um número sorteado no aparelho, sem seu nome. Se você cadastrar, o nome e a data do falecimento ficam só neste aparelho. Conforme LGPD/GDPR, você pode apagar tudo a qualquer momento.</span>
   <div class="consent-banner-actions">
     <button id="consentDecline" data-i18n="consent_decline">Apenas o essencial</button>
     <button class="primary" id="consentAccept" data-i18n="consent_accept">OK, prosseguir</button>
@@ -7455,7 +7455,7 @@ const I18N = {
     toast_pessoa_removida: 'Pessoa removida',
     toast_pessoa_atual: 'Rezando por',
     setup_skip_btn: 'Pular', setup_save: 'Salvar',
-    consent_title: 'Privacidade', consent_text: 'Este app conta os Kadishim ditos e, se você tocar em “OK, prosseguir”, também quantas vezes este aparelho abre o app — com um número sorteado no aparelho, sem seu nome. Se você cadastrar, o nome e a data do falecimento ficam só neste aparelho. Conforme LGPD/GDPR, você pode apagar tudo a qualquer momento.',
+    consent_title: 'Privacidade', consent_text: 'Este app conta os Kadishim ditos e, se você tocar em “OK, prosseguir”, também como este aparelho usa o app — quantas vezes abre, por quanto tempo, se usa o Treino e que tipo de aparelho é — com um número sorteado no aparelho, sem seu nome. Se você cadastrar, o nome e a data do falecimento ficam só neste aparelho. Conforme LGPD/GDPR, você pode apagar tudo a qualquer momento.',
     consent_decline: 'Apenas o essencial', consent_accept: 'OK, prosseguir',
     opiniao_title: "Sua opinião",
     opiniao_intro: "Escreva o que achou, o que faltou ou o que está errado. O que você escrever aqui sai do aparelho e vai para quem cuida do app.",
@@ -7557,7 +7557,7 @@ const I18N = {
     toast_pessoa_removida: 'Person removed',
     toast_pessoa_atual: 'Praying for',
     setup_skip_btn: 'Skip', setup_save: 'Save',
-    consent_title: 'Privacy', consent_text: 'This app counts the Kaddishes said and, if you tap “OK, proceed”, also how often this device opens the app — with a random number created on the device, without your name. If you register, the name and date of passing stay only on this device. Per GDPR/LGPD, you can delete everything at any time.',
+    consent_title: 'Privacy', consent_text: 'This app counts the Kaddishes said and, if you tap “OK, proceed”, also how this device uses the app — how often it opens it, for how long, whether it uses Practice and what kind of device it is — with a random number created on the device, without your name. If you register, the name and date of passing stay only on this device. Per GDPR/LGPD, you can delete everything at any time.',
     consent_decline: 'Essential only', consent_accept: 'OK, proceed',
     opiniao_title: "Your feedback",
     opiniao_intro: "Tell us what you thought, what was missing or what is wrong. What you write here leaves your device and goes to whoever looks after the app.",
@@ -7659,7 +7659,7 @@ const I18N = {
     toast_pessoa_removida: 'Persona eliminada',
     toast_pessoa_atual: 'Rezando por',
     setup_skip_btn: 'Omitir', setup_save: 'Guardar',
-    consent_title: 'Privacidad', consent_text: 'Esta app cuenta los Kadish dichos y, si tocas «OK, continuar», también cuántas veces este dispositivo abre la app — con un número sorteado en el dispositivo, sin tu nombre. Si te registras, el nombre y la fecha de fallecimiento quedan solo en este dispositivo. Según LGPD/GDPR, puedes borrar todo en cualquier momento.',
+    consent_title: 'Privacidad', consent_text: 'Esta app cuenta los Kadish dichos y, si tocas «OK, continuar», también cómo este dispositivo usa la app — cuántas veces la abre, por cuánto tiempo, si usa la Práctica y qué tipo de dispositivo es — con un número sorteado en el dispositivo, sin tu nombre. Si te registras, el nombre y la fecha de fallecimiento quedan solo en este dispositivo. Según LGPD/GDPR, puedes borrar todo en cualquier momento.',
     consent_decline: 'Solo lo esencial', consent_accept: 'OK, continuar',
     opiniao_title: "Tu opinión",
     opiniao_intro: "Escribe qué te pareció, qué faltó o qué está mal. Lo que escribas aquí sale del dispositivo y llega a quien cuida la app.",
@@ -7761,7 +7761,7 @@ const I18N = {
     toast_pessoa_removida: 'Personne retirée',
     toast_pessoa_atual: 'Je prie pour',
     setup_skip_btn: 'Passer', setup_save: 'Sauvegarder',
-    consent_title: 'Confidentialité', consent_text: "Cette app compte les Kaddish récités et, si vous touchez « OK, continuer », aussi combien de fois cet appareil ouvre l'app — avec un numéro tiré au sort sur l'appareil, sans votre nom. Si vous vous inscrivez, le nom et la date de décès restent seulement sur cet appareil. Conformément au RGPD/LGPD, vous pouvez tout supprimer à tout moment.",
+    consent_title: 'Confidentialité', consent_text: "Cette app compte les Kaddish récités et, si vous touchez « OK, continuer », aussi comment cet appareil utilise l'app — combien de fois il l'ouvre, combien de temps, s'il utilise l'Entraînement et quel type d'appareil c'est — avec un numéro tiré au sort sur l'appareil, sans votre nom. Si vous vous inscrivez, le nom et la date de décès restent seulement sur cet appareil. Conformément au RGPD/LGPD, vous pouvez tout supprimer à tout moment.",
     consent_decline: 'Essentiel uniquement', consent_accept: 'OK, continuer',
     opiniao_title: "Votre avis",
     opiniao_intro: "Dites ce que vous en avez pensé, ce qui manquait ou ce qui ne va pas. Ce que vous écrivez ici quitte l'appareil et parvient à celui qui s'occupe de l'app.",
@@ -7863,7 +7863,7 @@ const I18N = {
     toast_pessoa_removida: 'Persona rimossa',
     toast_pessoa_atual: 'Sto pregando per',
     setup_skip_btn: 'Salta', setup_save: 'Salva',
-    consent_title: 'Privacy', consent_text: 'Questa app conta i Kaddish recitati e, se tocchi «OK, continua», anche quante volte questo dispositivo apre l\'app — con un numero estratto a sorte sul dispositivo, senza il tuo nome. Se ti registri, il nome e la data del decesso restano solo su questo dispositivo. In base al GDPR puoi cancellare tutto in qualsiasi momento.',
+    consent_title: 'Privacy', consent_text: 'Questa app conta i Kaddish recitati e, se tocchi «OK, continua», anche come questo dispositivo usa l\'app — quante volte la apre, per quanto tempo, se usa l\'Allenamento e che tipo di dispositivo è — con un numero estratto a sorte sul dispositivo, senza il tuo nome. Se ti registri, il nome e la data del decesso restano solo su questo dispositivo. In base al GDPR puoi cancellare tutto in qualsiasi momento.',
     consent_decline: 'Solo l\'essenziale', consent_accept: 'OK, continua',
     opiniao_title: "La tua opinione",
     opiniao_intro: "Scrivi che cosa ne pensi, che cosa manca o che cosa non va. Quello che scrivi qui esce dal dispositivo e arriva a chi cura l'app.",
@@ -7965,7 +7965,7 @@ const I18N = {
     toast_pessoa_removida: 'Person entfernt',
     toast_pessoa_atual: 'Ich bete für',
     setup_skip_btn: 'Überspringen', setup_save: 'Speichern',
-    consent_title: 'Datenschutz', consent_text: 'Diese App zählt die gesprochenen Kaddisch und, wenn Sie „OK, weiter“ tippen, auch wie oft dieses Gerät die App öffnet — mit einer auf dem Gerät ausgelosten Nummer, ohne Ihren Namen. Wenn Sie sich eintragen, bleiben Name und Sterbedatum nur auf diesem Gerät. Gemäß DSGVO können Sie jederzeit alles löschen.',
+    consent_title: 'Datenschutz', consent_text: 'Diese App zählt die gesprochenen Kaddisch und, wenn Sie „OK, weiter“ tippen, auch wie dieses Gerät die App nutzt — wie oft und wie lange es sie öffnet, ob es das Üben nutzt und welche Art Gerät es ist — mit einer auf dem Gerät ausgelosten Nummer, ohne Ihren Namen. Wenn Sie sich eintragen, bleiben Name und Sterbedatum nur auf diesem Gerät. Gemäß DSGVO können Sie jederzeit alles löschen.',
     consent_decline: 'Nur das Nötigste', consent_accept: 'OK, weiter',
     opiniao_title: "Ihre Meinung",
     opiniao_intro: "Schreiben Sie, was Sie denken, was fehlt oder was falsch ist. Was Sie hier schreiben, verlässt das Gerät und geht an denjenigen, der die App betreut.",
@@ -8067,7 +8067,7 @@ const I18N = {
     toast_pessoa_removida: 'Человек удалён',
     toast_pessoa_atual: 'Молюсь за',
     setup_skip_btn: 'Пропустить', setup_save: 'Сохранить',
-    consent_title: 'Конфиденциальность', consent_text: 'Приложение считает прочитанные Кадиши, а если вы нажмёте «OK, продолжить», — и сколько раз это устройство открывает приложение, по случайному номеру, созданному на устройстве, без вашего имени. Если вы зарегистрируетесь, имя и дата остаются только на этом устройстве. По LGPD/GDPR можно удалить всё в любой момент.',
+    consent_title: 'Конфиденциальность', consent_text: 'Приложение считает прочитанные Кадиши, а если вы нажмёте «OK, продолжить», — и как это устройство пользуется приложением: сколько раз и как долго его открывает, пользуется ли тренировкой и что это за устройство, по случайному номеру, созданному на устройстве, без вашего имени. Если вы зарегистрируетесь, имя и дата остаются только на этом устройстве. По LGPD/GDPR можно удалить всё в любой момент.',
     consent_decline: 'Только необходимое', consent_accept: 'OK, продолжить',
     opiniao_title: "Ваше мнение",
     opiniao_intro: "Напишите, что вы думаете, чего не хватает или что не так. То, что вы напишете здесь, покидает устройство и попадает к тому, кто занимается приложением.",
@@ -8169,7 +8169,7 @@ const I18N = {
     toast_pessoa_removida: 'האדם הוסר',
     toast_pessoa_atual: 'מתפלל עבור',
     setup_skip_btn: 'דלג', setup_save: 'שמור',
-    consent_title: 'פרטיות', consent_text: 'האפליקציה סופרת את הקדישים שנאמרו, ואם תלחצו „אישור, המשך”, גם כמה פעמים המכשיר הזה פותח אותה — לפי מספר אקראי שנוצר במכשיר, בלי שמכם. אם תירשמו, השם והתאריך נשמרים רק במכשיר הזה. ע"פ LGPD/GDPR ניתן למחוק הכל בכל זמן.',
+    consent_title: 'פרטיות', consent_text: 'האפליקציה סופרת את הקדישים שנאמרו, ואם תלחצו „אישור, המשך”, גם איך המכשיר הזה משתמש בה — כמה פעמים ולכמה זמן הוא פותח אותה, אם הוא משתמש באימון ואיזה סוג מכשיר זה — לפי מספר אקראי שנוצר במכשיר, בלי שמכם. אם תירשמו, השם והתאריך נשמרים רק במכשיר הזה. ע"פ LGPD/GDPR ניתן למחוק הכל בכל זמן.',
     consent_decline: 'רק חיוני', consent_accept: 'אישור, המשך',
     opiniao_title: "דעתך",
     opiniao_intro: "כתבו מה חשבתם, מה חסר או מה לא תקין. מה שתכתבו כאן יוצא מהמכשיר ומגיע למי שמטפל באפליקציה.",
@@ -8813,6 +8813,8 @@ function toggleModoTreino() {
   state.modoTreino = !state.modoTreino;
   state.palavraEscolhida = null;
   document.body.classList.toggle('modo-treino', state.modoTreino);
+  // v79 — o contador de uso: uma entrada no Treino (falha calada)
+  if (state.modoTreino) { try { if (window.Contador && Contador.uso) Contador.uso('treino'); } catch (e) {} }
   const repeatBtn = document.getElementById('repeatBtn');
   const repCount = document.getElementById('repCount');
   if (state.modoTreino) {
@@ -9539,13 +9541,19 @@ document.getElementById('langToggle').addEventListener('click', () => {
 });
 
 // ---------- LGPD consent ----------
+// v79 — o aviso volta para quem aceitou a versao VELHA (que so falava de
+// aberturas): o que e contado mudou, e o aceite tem de ser do texto novo.
+function precisaDoAviso() {
+  try { return window.Contador && Contador.precisaDoAviso ? Contador.precisaDoAviso() : !localStorage.getItem('tefila_consent'); }
+  catch (e) { return false; }
+}
 function showConsentIfNeeded() {
-  if (!localStorage.getItem('tefila_consent')) {
+  if (precisaDoAviso()) {
     setTimeout(() => document.getElementById('consentBanner').classList.add('show'), 1200);
   }
 }
 document.getElementById('consentAccept').addEventListener('click', () => {
-  localStorage.setItem('tefila_consent', 'full');
+  if (window.Contador && Contador.aceitar) Contador.aceitar(); else localStorage.setItem('tefila_consent', 'full');
   document.getElementById('consentBanner').classList.remove('show');
   // v76 — na primeira vez o aceite chega DEPOIS do carregamento; sem esta
   // linha a primeira abertura de quem aceitou nunca contaria.
@@ -11004,7 +11012,7 @@ loadFromStorage().catch(e => console.warn('Storage init:', e));
   // para "a vez e de outro?", em vez de duas perguntas soltas que a proxima
   // caixa no pe vai esquecer de fazer.
   function aVezEDeOutro() {
-    try { if (!localStorage.getItem('tefila_consent')) return 'privacidade'; } catch (e) {}
+    try { if (precisaDoAviso()) return 'privacidade'; } catch (e) {}
     var c = document.getElementById('consentBanner');
     if (c && c.classList.contains('show')) return 'privacidade';
     /* O PASSO A PASSO. Ate 26/10 esta pergunta era "ele ja viu?", no
@@ -11592,6 +11600,7 @@ loadFromStorage().catch(e => console.warn('Storage init:', e));
       esquecerGravacao();
       if (pedaco.length) {
         gravacao = new Blob(pedaco, { type: tipoFinal });
+        try { if (window.Contador && Contador.uso) Contador.uso('gravou'); } catch (e) {}   // v79: so o fato, nunca o audio
         urlGravacao = URL.createObjectURL(gravacao);
         estado(T('pronto'));
       } else estado('');

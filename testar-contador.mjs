@@ -38,7 +38,10 @@ function bancoDeMentira() {
       const st = () => db.prepare(sql);
       const api = {
         bind(...a) { args = a; return api; },
-        async run() { return { success: true, ...st().run(...args) }; },
+        // o D1 de verdade devolve { success, meta: { changes } } — o worker le o
+        // meta.changes para saber se o aparelho existia (v79). Sem isto, o teste
+        // mediria um banco que responde diferente do de verdade.
+        async run() { const r = st().run(...args); return { success: true, ...r, meta: { changes: r.changes, last_row_id: Number(r.lastInsertRowid) } }; },
         async all() { return { results: st().all(...args) }; },
         async first() { return st().get(...args) ?? null; },
       };
@@ -169,7 +172,7 @@ confere('100 ao mesmo tempo dao 100', t2.total === 100, 'deu ' + t2.total);
     JSON.stringify(d.porAparelho));
   confere('conta os Kadishim de cada aparelho', linhaA[5] === 3 && linhaB[5] === 1,
     JSON.stringify(d.porAparelho));
-  confere('o pais vem junto, sem cidade', linhaB[1] === 'IL' && linhaB.length === 6,
+  confere('o pais vem junto, sem cidade', linhaB[1] === 'IL' && linhaB.length === 13 && !linhaB.includes('Jerusalem'),
     JSON.stringify(linhaB));
   confere('os dias nao tem hora', [linhaA[2], linhaA[3]].every(x => /^\d{4}-\d{2}-\d{2}$/.test(x)),
     JSON.stringify(linhaA));
@@ -193,12 +196,70 @@ confere('100 ao mesmo tempo dao 100', t2.total === 100, 'deu ' + t2.total);
 
   const colAp = env4.DB.db.prepare("SELECT name FROM pragma_table_info('aparelhos')").all().map(c => c.name);
   confere('a tabela dos aparelhos guarda so o que foi prometido',
-    JSON.stringify(colAp) === '["aparelho","pais","primeiro_dia","ultimo_dia","aberturas","kadishim"]',
+    // a lista mudou em 08/12 (v79) POR DECISAO DELE: tempo, tipo de aparelho,
+    // instalado, uso do Treino/gravacao e QUANTAS pessoas cadastradas
+    JSON.stringify(colAp) === '["aparelho","pais","primeiro_dia","ultimo_dia","aberturas","kadishim","segundos","plataforma","instalado","comecados","treinos","gravacoes","cadastrados"]',
     colAp.join(', '));
   confere('a tabela dos aparelhos NAO tem IP, hora, cidade nem nome',
     !colAp.some(c => /^(ip|agente|hora|horario|cidade|nome|usuario|user_agent)$/i.test(c)), colAp.join(', '));
   const colCid4 = env4.DB.db.prepare("SELECT name FROM pragma_table_info('cidades')").all().map(c => c.name);
   confere('a cidade continua sem aparelho', !colCid4.includes('aparelho'), colCid4.join(', '));
+}
+
+// --- O USO DO APP (08/12, v79)
+// Ele: "tempo dentro do app, se leu kadish, de onde... o maximo de informacoes
+// relevantes". Escolheu as quatro: tempo, como usam, tipo de aparelho, dia a dia.
+{
+  const CHAVE = 'chave-de-teste-123456';
+  const env5 = { DB: bancoDeMentira(), CHAVE_CONTADOR: CHAVE };
+  const A = 'aaaaaaaaaaaa', B = 'bbbbbbbbbbbb', FANTASMA = 'cccccccccccc';
+  const post = (corpo, op = {}) => worker.fetch(pedido('POST', corpo, op), env5);
+  await post({ evento: 'abriu', aparelho: A, plataforma: 'iphone', instalado: true, cadastrados: 2 });
+  await post({ evento: 'abriu', aparelho: A, plataforma: 'iphone', instalado: true, cadastrados: 2 });
+  await post({ evento: 'abriu', aparelho: B, plataforma: 'nave-espacial', instalado: 'sim', cadastrados: 999 });
+  await post({ evento: 'tempo', aparelho: A, segundos: 300 });
+  await post({ evento: 'tempo', aparelho: A, segundos: 60 });
+  await post({ evento: 'tempo', aparelho: A, segundos: 0 });          // lixo
+  await post({ evento: 'tempo', aparelho: A, segundos: 99999 });      // aba esquecida
+  await post({ evento: 'tempo', aparelho: A, segundos: '300' });      // texto
+  await post({ evento: 'tempo', aparelho: FANTASMA, segundos: 50 });  // nunca abriu
+  await post({ evento: 'uso', aparelho: A, uso: 'comecou' });
+  await post({ evento: 'uso', aparelho: A, uso: 'comecou' });
+  await post({ evento: 'uso', aparelho: A, uso: 'treino' });
+  await post({ evento: 'uso', aparelho: A, uso: 'gravou' });
+  await post({ evento: 'uso', aparelho: B, uso: 'comecou' });
+  await post({ evento: 'uso', aparelho: A, uso: 'DROP TABLE' });      // lixo
+  await post({ evento: 'uso', aparelho: FANTASMA, uso: 'treino' });
+  await post({ nussach: 'chabad', tipo: 'yatom', lingua: 'pt', aparelho: A });
+  await post({ evento: 'inventado', nussach: 'chabad', tipo: 'yatom', lingua: 'pt', aparelho: A });
+  await post({ evento: 'tempo', aparelho: B, segundos: 40 }, { origem: 'https://site-qualquer.example' });
+
+  const r = await worker.fetch(pedido('GET', undefined, { caminho: '/aparelhos?k=' + CHAVE }), env5);
+  const d = r.ok ? await r.json() : {};
+  const lA = (d.porAparelho || []).find(l => l[0] === A) || [];
+  const lB = (d.porAparelho || []).find(l => l[0] === B) || [];
+  confere('o tempo no app soma so os envios validos (300 + 60)', lA[6] === 360 && d.segundos === 360, JSON.stringify(lA));
+  confere('tipo de aparelho e instalado entram; valor estranho fica de fora', lA[7] === 'iphone' && lA[8] === 1 && lB[7] === '' && lB[8] === 0, JSON.stringify([lA, lB]));
+  confere('"Por quem rezo" chega so como NUMERO, e numero absurdo fica de fora', lA[12] === 2 && lB[12] === 0, JSON.stringify([lA[12], lB[12]]));
+  confere('comecou, Treino e gravacao contam por aparelho', lA[9] === 2 && lA[10] === 1 && lA[11] === 1 && lB[9] === 1, JSON.stringify(lA));
+  confere('aparelho que nunca abriu nao vira linha por tempo ou uso', d.pessoas === 2, 'pessoas=' + d.pessoas);
+  confere('evento desconhecido nao conta como Kadish', lA[5] === 1, 'kadishim=' + lA[5]);
+  confere('de fora do app nao soma tempo', lB[6] === 0, JSON.stringify(lB));
+  confere('os resumos: comecaram 2, terminaram 1, Treino 1, gravaram 1, cadastraram 1, instalados 1',
+    d.comecaram === 2 && d.terminaram === 1 && d.usaramTreino === 1 && d.gravaram === 1 && d.cadastraram === 1 && d.instalados === 1,
+    JSON.stringify({ c: d.comecaram, t: d.terminaram, tr: d.usaramTreino, g: d.gravaram, ca: d.cadastraram, i: d.instalados }));
+  confere('ativos nos ultimos 7 e 30 dias', d.ativos7 === 2 && d.ativos30 === 2);
+  const hoje = d.dias && d.dias[d.dias.length - 1];
+  confere('o dia a dia de hoje: 3 aberturas, 1 Kadish, 2 novos, 360 s, 3 comecados, 1 treino, 1 gravacao',
+    hoje && hoje.aberturas === 3 && hoje.kadishim === 1 && hoje.novos === 2 && hoje.segundos === 360 &&
+    hoje.comecados === 3 && hoje.treinos === 1 && hoje.gravacoes === 1, JSON.stringify(hoje));
+  const plat = Object.fromEntries(d.plataformas || []);
+  confere('tipos de aparelho somados (quem nao disse fica como desconhecido)', plat.iphone === 1 && plat.desconhecido === 1, JSON.stringify(d.plataformas));
+  const colDia = env5.DB.db.prepare("SELECT name FROM pragma_table_info('diario')").all().map(c => c.name);
+  confere('o dia a dia NAO tem aparelho, pais, cidade nem hora', JSON.stringify(colDia) === '["dia","evento","n"]', colDia.join(', '));
+  confere('sem a chave o relatorio de uso nao sai', (await worker.fetch(pedido('GET', undefined, { caminho: '/aparelhos' }), env5)).status === 403);
+  const pub = await (await worker.fetch(pedido('GET'), env5)).json();
+  confere('os totais publicos continuam sem uso, tempo ou aparelho', !('segundos' in pub) && !('dias' in pub) && !JSON.stringify(pub).includes(A));
 }
 
 // --- o que as tabelas das SOMAS guardam (continua sem aparelho: o numero do

@@ -45,9 +45,22 @@
  * ?k= igual ao segredo CHAVE_CONTADOR do Worker. Sem o segredo configurado,
  * a porta fica FECHADA para todo mundo — nunca aberta por esquecimento.
  *
+ * O USO DO APP (08/12, v79) — decisao dele: "tempo dentro do app, se leu o
+ * Kadish, de onde... o maximo de informacoes relevantes". A tabela `aparelhos`
+ * ganhou, por aparelho: segundos no app (soma), tipo de aparelho (iphone, ipad,
+ * android, computador, outro), se o app foi instalado na tela inicial, quantas
+ * vezes comecou um Kadish, entrou no Treino, gravou a propria voz, e quantas
+ * pessoas cadastrou em "Por quem rezo" (so o numero). E uma tabela nova,
+ * `diario`, soma por dia e por evento — sem aparelho, sem pais, sem hora.
+ * Tudo so com o numero sorteado, ou seja, so de quem tocou "OK, prosseguir"
+ * no aviso NOVO (o texto do aviso mudou junto, nas 8 linguas).
+ *
  * OS CAMINHOS:
  *   POST /  {nussach, tipo, lingua, aparelho?} -> soma 1 Kadish. Devolve 204.
- *   POST /  {evento: 'abriu', aparelho}        -> soma 1 abertura do aparelho.
+ *   POST /  {evento: 'abriu', aparelho, plataforma?, instalado?, cadastrados?}
+ *                                              -> soma 1 abertura do aparelho.
+ *   POST /  {evento: 'tempo', aparelho, segundos} -> soma o tempo no app.
+ *   POST /  {evento: 'uso', aparelho, uso: 'comecou'|'treino'|'gravou'}
  *   GET  /                                     -> os totais (somas), publicos.
  *   GET  /aparelhos?k=CHAVE                    -> a lista por aparelho, so com a chave.
  *
@@ -101,18 +114,99 @@ async function somarAparelho(env, aparelho, pais, campo) {
   return true;
 }
 
+// ---- o uso do app (v79) ----
+const PLATAFORMAS = ['iphone', 'ipad', 'android', 'computador', 'outro'];
+const USOS = { comecou: 'comecados', treino: 'treinos', gravou: 'gravacoes' };
+const inteiro = (v, min, max) => (Number.isInteger(v) && v >= min && v <= max) ? v : null;
+
+/** Soma n num evento do dia. `evento` vem sempre daqui de dentro. */
+async function somarDia(env, evento, n) {
+  await env.DB.prepare(
+    `INSERT INTO diario (dia, evento, n) VALUES (?, ?, ?)
+     ON CONFLICT (dia, evento) DO UPDATE SET n = n + excluded.n`
+  ).bind(hoje(), evento, n).run();
+}
+
+/** O que a abertura traz alem de "abriu": tipo de aparelho, se esta instalado
+ *  e quantas pessoas cadastradas. Cada um so entra se vier no formato certo. */
+async function detalhesDaAbertura(env, aparelho, dados) {
+  const sets = [], vals = [];
+  if (PLATAFORMAS.includes(dados.plataforma)) { sets.push('plataforma = ?'); vals.push(dados.plataforma); }
+  if (typeof dados.instalado === 'boolean') { sets.push('instalado = ?'); vals.push(dados.instalado ? 1 : 0); }
+  const cad = inteiro(dados.cadastrados, 0, 50);
+  if (cad !== null) { sets.push('cadastrados = ?'); vals.push(cad); }
+  if (!sets.length) return;
+  await env.DB.prepare(`UPDATE aparelhos SET ${sets.join(', ')} WHERE aparelho = ?`).bind(...vals, aparelho).run();
+}
+
+async function somarTempo(env, aparelho, segundos) {
+  // de 1 segundo a 4 horas por envio; fora disso e lixo ou aba esquecida aberta
+  const s = inteiro(segundos, 1, 14400);
+  if (s === null || typeof aparelho !== 'string' || !APARELHO.test(aparelho)) return false;
+  const r = await env.DB.prepare('UPDATE aparelhos SET segundos = segundos + ? WHERE aparelho = ?').bind(s, aparelho).run();
+  if (!r || !r.meta || r.meta.changes !== 1) return false;   // aparelho que nunca abriu: nao inventa linha
+  await somarDia(env, 'segundos', s);
+  return true;
+}
+
+async function somarUso(env, aparelho, uso) {
+  const campo = USOS[uso];
+  if (!campo || typeof aparelho !== 'string' || !APARELHO.test(aparelho)) return false;
+  const r = await env.DB.prepare(`UPDATE aparelhos SET ${campo} = ${campo} + 1 WHERE aparelho = ?`).bind(aparelho).run();
+  if (!r || !r.meta || r.meta.changes !== 1) return false;
+  await somarDia(env, uso, 1);
+  return true;
+}
+
+const diasAtras = (n) => new Date(Date.now() - n * 86400000).toISOString().slice(0, 10);
+
 async function listaDeAparelhos(env) {
   const r = await env.DB.prepare(
-    `SELECT aparelho, pais, primeiro_dia, ultimo_dia, aberturas, kadishim
+    `SELECT aparelho, pais, primeiro_dia, ultimo_dia, aberturas, kadishim, segundos,
+            plataforma, instalado, comecados, treinos, gravacoes, cadastrados
      FROM aparelhos ORDER BY ultimo_dia DESC, kadishim DESC, aparelho ASC`
   ).all();
   const linhas = r.results || [];
+  const soma = (f) => linhas.reduce((s, l) => s + (l[f] || 0), 0);
+  const conta = (f) => linhas.filter(f).length;
+  const d7 = diasAtras(6), d30 = diasAtras(29), d90 = diasAtras(89);
+
+  // o dia a dia dos ultimos 90 dias: eventos do `diario`, Kadishim da
+  // `contagem` (todos, inclusive de quem nao tem numero) e aparelhos novos
+  const dias = {};
+  const dia = (d) => (dias[d] = dias[d] || { dia: d, aberturas: 0, kadishim: 0, novos: 0, segundos: 0, comecados: 0, treinos: 0, gravacoes: 0 });
+  const ev = { abertura: 'aberturas', segundos: 'segundos', comecou: 'comecados', treino: 'treinos', gravou: 'gravacoes' };
+  for (const l of ((await env.DB.prepare('SELECT dia, evento, n FROM diario WHERE dia >= ?').bind(d90).all()).results || [])) {
+    if (ev[l.evento]) dia(l.dia)[ev[l.evento]] += l.n;
+  }
+  for (const l of ((await env.DB.prepare('SELECT dia, SUM(n) AS n FROM contagem WHERE dia >= ? GROUP BY dia').bind(d90).all()).results || [])) {
+    dia(l.dia).kadishim += l.n;
+  }
+  for (const l of linhas) if (l.primeiro_dia >= d90) dia(l.primeiro_dia).novos++;
+
+  const plat = {};
+  for (const l of linhas) { const k = l.plataforma || 'desconhecido'; plat[k] = (plat[k] || 0) + 1; }
+
   return {
     pessoas: linhas.length,
-    aberturas: linhas.reduce((s, l) => s + l.aberturas, 0),
-    kadishim: linhas.reduce((s, l) => s + l.kadishim, 0),
+    aberturas: soma('aberturas'),
+    kadishim: soma('kadishim'),
+    segundos: soma('segundos'),
+    ativos7: conta(l => l.ultimo_dia >= d7),
+    ativos30: conta(l => l.ultimo_dia >= d30),
+    voltaram: conta(l => l.ultimo_dia > l.primeiro_dia),
+    comecaram: conta(l => l.comecados > 0),
+    terminaram: conta(l => l.kadishim > 0),
+    usaramTreino: conta(l => l.treinos > 0),
+    gravaram: conta(l => l.gravacoes > 0),
+    cadastraram: conta(l => l.cadastrados > 0),
+    instalados: conta(l => l.instalado),
+    uso: { comecados: soma('comecados'), treinos: soma('treinos'), gravacoes: soma('gravacoes'), cadastrados: soma('cadastrados') },
+    plataformas: Object.entries(plat).sort((a, b) => b[1] - a[1]),
+    dias: Object.values(dias).sort((a, b) => a.dia < b.dia ? -1 : 1),
     porAparelho: linhas.map(l =>
-      [l.aparelho, l.pais, l.primeiro_dia, l.ultimo_dia, l.aberturas, l.kadishim]),
+      [l.aparelho, l.pais, l.primeiro_dia, l.ultimo_dia, l.aberturas, l.kadishim,
+       l.segundos, l.plataforma, l.instalado, l.comecados, l.treinos, l.gravacoes, l.cadastrados]),
   };
 }
 
@@ -225,7 +319,16 @@ export default {
       const aparelho = dados && typeof dados === 'object' ? dados.aparelho : undefined;
       try {
         if (dados && dados.evento === 'abriu') {
-          await somarAparelho(env, aparelho, pais, 'aberturas');
+          if (await somarAparelho(env, aparelho, pais, 'aberturas')) {
+            await detalhesDaAbertura(env, aparelho, dados);
+            await somarDia(env, 'abertura', 1);
+          }
+        } else if (dados && dados.evento === 'tempo') {
+          await somarTempo(env, aparelho, dados.segundos);
+        } else if (dados && dados.evento === 'uso') {
+          await somarUso(env, aparelho, dados.uso);
+        } else if (dados && dados.evento) {
+          // evento desconhecido: nao soma nada (nem como Kadish)
         } else if (await somar(env, dados, pais, cidade) && aparelho !== undefined) {
           // so conta o Kadish no aparelho se ele contou na soma de todos
           await somarAparelho(env, aparelho, pais, 'kadishim');

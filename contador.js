@@ -23,6 +23,17 @@
  * Quem tocou "Apenas o essencial" (ou ainda nao respondeu) NAO ganha numero —
  * e a pergunta e feita a cada envio, nunca guardada de antemao.
  *
+ * O USO DO APP (08/12, v79) — decisao dele: "tempo dentro do app, se leu o
+ * Kadish, de onde... o maximo de informacoes relevantes". Com o mesmo numero
+ * sorteado vao tambem: o TEMPO com o app na tela (soma de segundos, enviada ao
+ * esconder o app e a cada 5 minutos), o TIPO de aparelho (iphone, ipad, android,
+ * computador), se o app esta INSTALADO na tela inicial, quando um Kadish e
+ * COMECADO, quando se entra no TREINO, quando se GRAVA a propria voz, e QUANTAS
+ * pessoas ha em "Por quem rezo" (o numero; o nome nunca sai do aparelho).
+ * O aviso de privacidade mudou para dizer isso, e por isso quem tinha aceitado
+ * o aviso VELHO e perguntado de novo: o numero so existe com o aceite da
+ * versao 2 (`tefila_consent_versao`).
+ *
  * Um Kadish so e contado quando a pessoa chega ao FIM: o audio precisa passar
  * de 90% do ultimo verso. Abrir o app e fechar nao conta. Ouvir de novo o mesmo
  * Kadish conta de novo — sao dois Kadishim ditos.
@@ -55,9 +66,30 @@
   const APARELHO = /^[0-9a-f]{12}$/;
   /** O numero deste aparelho, ou null. Null SEMPRE que a pessoa nao tiver
    *  tocado "OK, prosseguir" — e nesse caso nem e sorteado. */
+  // A versao do aviso de privacidade que a pessoa aceitou. A 1 (v76) falava
+  // so de aberturas; a 2 (v79) fala de tempo, tipo de aparelho e uso. Quem
+  // aceitou a 1 nao ganha os envios da 2 sem aceitar de novo.
+  const VERSAO_DO_AVISO = '2';
+  function aceitou() {
+    try {
+      return localStorage.getItem('tefila_consent') === 'full' &&
+             localStorage.getItem('tefila_consent_versao') === VERSAO_DO_AVISO;
+    } catch (e) { return false; }
+  }
+  /** O aviso precisa aparecer? Nunca respondido, ou aceito numa versao velha. */
+  function precisaDoAviso() {
+    try {
+      const c = localStorage.getItem('tefila_consent');
+      return !c || (c === 'full' && localStorage.getItem('tefila_consent_versao') !== VERSAO_DO_AVISO);
+    } catch (e) { return false; }
+  }
+  function aceitar() {
+    try { localStorage.setItem('tefila_consent', 'full'); localStorage.setItem('tefila_consent_versao', VERSAO_DO_AVISO); } catch (e) {}
+  }
+
   function aparelho() {
     try {
-      if (localStorage.getItem('tefila_consent') !== 'full') return null;
+      if (!aceitou()) return null;
       let id = localStorage.getItem(CHAVE_APARELHO);
       if (!id || !APARELHO.test(id)) {
         const b = new Uint8Array(6);
@@ -86,6 +118,66 @@
     return d;
   }
 
+  // ---- o que a abertura leva junto (v79) ----
+  /** O tipo de aparelho, grosso: nunca modelo nem versao. */
+  function plataforma() {
+    try {
+      const ua = navigator.userAgent || '';
+      if (/iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return 'ipad';
+      if (/iPhone|iPod/.test(ua)) return 'iphone';
+      if (/Android/.test(ua)) return 'android';
+      if (/Windows|Macintosh|Linux|CrOS/.test(ua)) return 'computador';
+    } catch (e) {}
+    return 'outro';
+  }
+  /** Aberto como app instalado na tela inicial (e nao numa aba do navegador)? */
+  function instalado() {
+    try { return !!((window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true); }
+    catch (e) { return false; }
+  }
+  /** QUANTAS pessoas ha em "Por quem rezo". So o numero: o nome nao sai daqui. */
+  function cadastrados() {
+    try {
+      const d = JSON.parse(localStorage.getItem('tefila_memoriais') || 'null');
+      if (d && Array.isArray(d.lista)) return Math.min(d.lista.length, 50);
+      const antigo = JSON.parse(localStorage.getItem('tefila_memorial') || 'null');
+      return antigo && antigo.name ? 1 : 0;
+    } catch (e) { return 0; }
+  }
+
+  // ---- o tempo com o app na tela (v79) ----
+  // Conta so enquanto a pagina esta VISIVEL. Envia ao esconder (trocar de app,
+  // bloquear a tela, fechar) e a cada 5 minutos — no iPhone uma aba escondida
+  // pode ser morta sem aviso, e o que nao foi enviado se perderia.
+  let inicioVisivel = null, relogioTempo = null;
+  function enviarTempo() {
+    if (inicioVisivel === null) return;
+    const agora = Date.now();
+    const seg = Math.round((agora - inicioVisivel) / 1000);
+    inicioVisivel = (typeof document !== 'undefined' && document.visibilityState === 'visible') ? agora : null;
+    const ap = aparelho();
+    if (!ap || seg < 3) return;
+    enviar({ evento: 'tempo', aparelho: ap, segundos: Math.min(seg, 14400) });
+  }
+  function medirTempo() {
+    if (relogioTempo || typeof document === 'undefined') return;
+    inicioVisivel = document.visibilityState === 'visible' ? Date.now() : null;
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') { if (inicioVisivel === null) inicioVisivel = Date.now(); }
+      else enviarTempo();
+    });
+    addEventListener('pagehide', enviarTempo);
+    relogioTempo = setInterval(() => { if (document.visibilityState === 'visible') enviarTempo(); }, 5 * 60 * 1000);
+  }
+
+  /** Um uso do app: 'comecou' (um Kadish), 'treino', 'gravou'. Sem numero, nada sai. */
+  function uso(qual) {
+    const ap = aparelho();
+    if (!ap) return false;
+    enviar({ evento: 'uso', aparelho: ap, uso: qual });
+    return true;
+  }
+
   /** Uma abertura do app (v76). So conta com numero de aparelho — sem ele,
    *  uma abertura solta nao diz nada a ninguem, e nao sai. Uma vez por
    *  carregamento: o `_contouAbertura` impede que o aceite do aviso, chegando
@@ -96,7 +188,8 @@
     const ap = aparelho();
     if (!ap) return false;
     contouAbertura = true;
-    enviar({ evento: 'abriu', aparelho: ap });
+    enviar({ evento: 'abriu', aparelho: ap, plataforma: plataforma(), instalado: instalado(), cadastrados: cadastrados() });
+    medirTempo();
     return true;
   }
 
@@ -141,16 +234,28 @@
       audio.removeEventListener('timeupdate', audio._contadorOlhar);
       audio.removeEventListener('ended', audio._contadorOlhar);
     }
+    if (audio._contadorComeco) audio.removeEventListener('playing', audio._contadorComeco);
 
     const fim = versos[versos.length - 1].end;
     const gatilho = versos[0].start + (fim - versos[0].start) * 0.9;
-    let jaContou = false;
+    let jaContou = false, jaComecou = false;
     const olhar = () => {
       if (audio.currentTime < gatilho) { jaContou = false; return; }   // voltou: pode contar de novo
+      jaComecou = false;   // chegou ao fim: a proxima vez do comeco e outro Kadish comecado
       if (jaContou) return;
       jaContou = true;
       registrar(contexto());
     };
+    // v79: "comecou um Kadish" = o audio tocando a partir do comeco (ate 1,5 s
+    // depois da primeira palavra). Uma vez por passagem: pausar e continuar nao
+    // conta de novo. Comparado com os que chegam ao fim, diz quantos param no meio.
+    const comeco = () => {
+      if (jaComecou || audio.currentTime > versos[0].start + 1.5) return;
+      jaComecou = true;
+      uso('comecou');
+    };
+    audio._contadorComeco = comeco;
+    audio.addEventListener('playing', comeco);
     audio._contadorOlhar = olhar;
     audio.addEventListener('timeupdate', olhar);
     audio.addEventListener('ended', olhar);
@@ -183,7 +288,8 @@
     } catch (e) { return null; }
   }
 
-  raiz.Contador = { registrar, vigiar, resumo, ler, zerar, geral, abriu, aparelho, ENDERECO_GERAL };
+  raiz.Contador = { registrar, vigiar, resumo, ler, zerar, geral, abriu, aparelho, uso, aceitar, aceitou,
+                    precisaDoAviso, plataforma, instalado, cadastrados, ENDERECO_GERAL };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 if (typeof module !== 'undefined' && module.exports) module.exports = globalThis.Contador;

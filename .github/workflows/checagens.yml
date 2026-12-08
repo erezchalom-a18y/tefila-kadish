@@ -89,6 +89,9 @@ jobs:
       - name: testar-pratica.mjs (Ouvir e comparar, com microfone de mentira)
         run: node testar-pratica.mjs http://127.0.0.1:8896/tefila-kadish
 
+      - name: testar-uso.mjs (o que sai para o contador: so o que o aviso diz)
+        run: node testar-uso.mjs http://127.0.0.1:8896/tefila-kadish
+
       - name: testar-treino-escolhida.mjs (no Treino, o play comeca na palavra tocada)
         run: node testar-treino-escolhida.mjs http://127.0.0.1:8896/tefila-kadish
 
