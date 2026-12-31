@@ -4976,3 +4976,7 @@ painel diz isso. Antes da v82 não há telas por dia ("não registrado neste dia
 (`?k=`), e uma senha com `#`, `&`, `+` ou `%` chegava cortada ou trocada; e o
 exemplo "SUA-SENHA" podia ficar gravado. Agora há um campo em `contador.html`,
 com "mostrar a senha"; o `?k=` continua valendo.
+**As checagens do GitHub ficaram paradas de 08/12 a 31/12 (erro meu).** Um `: `
+no nome de um passo do `checagens.yml` (v79) invalidou o arquivo, e o workflow
+falhava em 0 s, sem rodar nada. Nome de passo com dois-pontos vai entre aspas; e
+depois de mexer no workflow, ver no GitHub se ele RODOU, não só se foi enviado.
