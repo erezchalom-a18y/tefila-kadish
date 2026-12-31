@@ -4972,3 +4972,7 @@ fizeram). As telas por dia vão para o `diario` como `tela:<nome>` (visitas) e
 tem aparelho, continua sem dia — as duas nunca se juntam. O país vai por dia; a
 cidade continua sem dia, de propósito. O dia é UTC: vira às 21h de Brasília, e o
 painel diz isso. Antes da v82 não há telas por dia ("não registrado neste dia").
+**A senha do contador se digita na página (31/12).** Ela vinha só no endereço
+(`?k=`), e uma senha com `#`, `&`, `+` ou `%` chegava cortada ou trocada; e o
+exemplo "SUA-SENHA" podia ficar gravado. Agora há um campo em `contador.html`,
+com "mostrar a senha"; o `?k=` continua valendo.

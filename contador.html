@@ -96,6 +96,10 @@
   .nota p{margin:0 0 8px}.nota p:last-child{margin:0}
   button{font:inherit;font-size:15px;background:transparent;border:1px solid var(--linha);color:var(--fraco);
          border-radius:9px;padding:9px 14px;cursor:pointer}
+  .senha{display:grid;gap:8px;margin:4px 0 12px;max-width:340px;font-family:var(--sans);font-size:14px;color:var(--txt)}
+  .senha input[type=password],.senha input[type=text]{font:16px var(--sans);padding:11px 12px;border:1px solid var(--marca);border-radius:9px;background:var(--cartao);color:var(--txt);width:100%}
+  .senha .ver{display:flex;align-items:center;gap:8px;min-height:32px}
+  .senha button{background:var(--marca);border-color:var(--marca);color:var(--cartao);min-height:44px}
   .vazio{color:var(--fraco);text-align:center;padding:14px 0}
   code{font-size:13px}
 </style></head>
@@ -273,14 +277,29 @@ async function lerUso() {
 function desenharUso(res, g) {
   const alvo = document.getElementById('uso');
   if (!res.d) {
-    alvo.innerHTML = `<h2 class="sec">como o app está sendo usado</h2><div class="nota">` + (res.senhaErrada
-      ? `<p>A senha guardada neste aparelho não abriu os números de uso. Abra de novo com <code>contador.html?k=</code> e a sua senha.</p>
-         <p><button id="esquecerChave">Esquecer a senha deste aparelho</button></p>`
-      : res.semChave
-      ? `<p><b>Pessoas, acessos, tempo e uso</b> aparecem aqui quando você abre esta página uma vez com a sua senha no fim do endereço: <code>contador.html?k=SUA-SENHA</code>.</p>`
-      : `<p>Não consegui buscar os números de uso agora. Tente de novo daqui a pouco.</p>`) + `</div>`;
-    const b = document.getElementById('esquecerChave');
-    if (b) b.onclick = () => { try { localStorage.removeItem(CHAVE_LOCAL); } catch (e) {} iniciar(); };
+    // A SENHA SE DIGITA AQUI (31/12). Ate entao ela vinha no endereco (?k=), e uma
+    // senha com # & + ou % chegava cortada ou trocada: o # acaba o endereco, o &
+    // separa, o + vira espaco. O ?k= continua valendo para quem ja usa.
+    alvo.innerHTML = `<h2 class="sec">como o app está sendo usado</h2><div class="nota">` + (res.falhou
+      ? `<p>Não consegui buscar os números de uso agora. Tente de novo daqui a pouco.</p>`
+      : `<p>${res.senhaErrada ? '<b style="color:var(--alerta)">Essa senha não abriu.</b> Digite de novo a senha do contador.' : '<b>Digite a senha do contador</b> para ver pessoas, acessos, tempo e o dia por dia.'}</p>
+         <form id="formSenha" class="senha"><label for="campoSenha">Senha do contador</label>
+           <input id="campoSenha" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false">
+           <label class="ver"><input id="verSenha" type="checkbox"> mostrar a senha</label>
+           <button type="submit">Abrir os números</button></form>
+         <p>É a senha que você criou no Cloudflare, com o nome CHAVE_CONTADOR. Ela tem pelo menos 12 letras ou números e fica guardada só neste aparelho.</p>`) + `</div>`;
+    const f = document.getElementById('formSenha');
+    if (f) {
+      const c = document.getElementById('campoSenha');
+      document.getElementById('verSenha').onchange = (e) => { c.type = e.target.checked ? 'text' : 'password'; };
+      f.onsubmit = (e) => {
+        e.preventDefault();
+        const v = c.value.trim();
+        if (!v) { c.focus(); return; }
+        try { localStorage.setItem(CHAVE_LOCAL, v); } catch (err) {}
+        iniciar();
+      };
+    }
     return;
   }
   const d = res.d, p = d.pessoas || 0;
