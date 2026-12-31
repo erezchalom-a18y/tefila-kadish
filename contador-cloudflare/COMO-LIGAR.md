@@ -113,6 +113,13 @@ CREATE TABLE IF NOT EXISTS telas (
   segundos INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (aparelho, tela)
 );
+
+CREATE TABLE IF NOT EXISTS visitas (
+  dia  TEXT    NOT NULL,
+  pais TEXT    NOT NULL,
+  n    INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (dia, pais)
+);
 ```
 
 Se aparecer algo como *Query executed successfully*, deu certo.

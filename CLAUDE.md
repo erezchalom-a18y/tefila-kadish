@@ -4941,3 +4941,34 @@ Cloudflare nem de privacidade; os 6 que importam foram consertados:
 6. o laço que acende as palavras na gravação podia duplicar.
 Ficou de fora, por ser raro: o primeiro pedaço de tela de um aparelho novo
 pode chegar ao Cloudflare antes da abertura e se perder.
+**Conferido por ele no iPhone (08/12, v81): "testei no iphone, funcionou"** — a
+tela desce com o Kadish e o primeiro "Ouvir o Rabino" do Treino com gravação
+(`?pratica=1`) toca já no primeiro toque.
+
+### v82 — "quantos acessaram, mesmo que só para ver" (08/12)
+
+Toda abertura do app passa a contar, inclusive de quem não respondeu ao aviso
+ou tocou "Apenas o essencial" — e por isso **SEM número de aparelho**: só o dia,
+o país (do Cloudflare) e quantos, na tabela `visitas` (dia · país · n), a mesma
+forma da contagem de Kadishim, que sempre valeu para todos. Isso dá o total de
+ACESSOS; "quantas PESSOAS" continua só de quem aceitou — sem número não há como
+saber se duas visitas são da mesma pessoa, e o painel diz isso.
+- `Contador.visitou()` espera 3 s: se a página se recarregar sozinha para buscar
+  a versão nova (o VERSAO), ou a pessoa fechar na hora, não conta duas. Aba
+  aberta escondida conta quando aparecer.
+- O aviso de privacidade ganhou a primeira metade nas 8 línguas: "Este app conta
+  os Kadishim ditos e quantas vezes é aberto, sem saber quem é; e, se você tocar
+  em OK…". A versão do aceite NÃO mudou: o que se pede a quem aceita é o mesmo.
+- `migracao-2026-12-08-visitas.sql` para o banco que já existe.
+- `testar-uso.mjs` cobra que de "Apenas o essencial" sai UMA visita, sem
+  número, e nada mais; `testar-contador.mjs` cobra que `visitas` não tem
+  aparelho, hora, cidade nem nome, e que visita de fora do app não conta.
+
+**Dia por dia no painel (31/12, ainda na v82).** Ele: *"quero tudo isso no
+contador e por dia também"*. O painel ganhou a lista "dia por dia" (acessos,
+pessoas novas, tempo, Kadishim; tocar abre de onde vieram, o que abriram e o que
+fizeram). As telas por dia vão para o `diario` como `tela:<nome>` (visitas) e
+`telaseg:<nome>` (segundos), SEM aparelho e sem migração; a tabela `telas`, que
+tem aparelho, continua sem dia — as duas nunca se juntam. O país vai por dia; a
+cidade continua sem dia, de propósito. O dia é UTC: vira às 21h de Brasília, e o
+painel diz isso. Antes da v82 não há telas por dia ("não registrado neste dia").

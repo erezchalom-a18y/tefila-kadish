@@ -62,6 +62,8 @@
  *   POST /  {evento: 'tempo', aparelho, segundos} -> soma o tempo no app.
  *   POST /  {evento: 'uso', aparelho, uso: 'comecou'|'treino'|'gravou'}
  *   POST /  {evento: 'tela', aparelho, tela, segundos, nova} -> tempo numa tela (v80)
+ *   POST /  {evento: 'visita'} -> soma 1 visita no dia e no pais, de TODO mundo,
+ *                                 sem aparelho nenhum (v82)
  *   GET  /                                     -> os totais (somas), publicos.
  *   GET  /aparelhos?k=CHAVE                    -> a lista por aparelho, so com a chave.
  *
@@ -174,7 +176,20 @@ async function somarTela(env, aparelho, dados) {
     `INSERT INTO telas (aparelho, tela, vezes, segundos) VALUES (?, ?, ?, ?)
      ON CONFLICT (aparelho, tela) DO UPDATE SET vezes = vezes + excluded.vezes, segundos = segundos + excluded.segundos`
   ).bind(aparelho, dados.tela, nova, s).run();
+  // POR DIA tambem (31/12, pedido dele: "quero tudo isso no contador e por dia").
+  // Vai para o `diario`, que e soma: dia, tela e quantos — SEM aparelho. A tabela
+  // `telas`, que tem aparelho, continua sem dia: as duas coisas nunca se juntam.
+  if (nova) await somarDia(env, 'tela:' + dados.tela, 1);
+  if (s) await somarDia(env, 'telaseg:' + dados.tela, s);
   return true;
+}
+
+// ---- todas as visitas (v82): dia, pais e quantos. Nada mais. ----
+async function somarVisita(env, pais) {
+  await env.DB.prepare(
+    `INSERT INTO visitas (dia, pais, n) VALUES (?, ?, 1)
+     ON CONFLICT (dia, pais) DO UPDATE SET n = n + 1`
+  ).bind(hoje(), pais || 'XX').run();
 }
 
 const diasAtras = (n) => new Date(Date.now() - n * 86400000).toISOString().slice(0, 10);
@@ -193,15 +208,29 @@ async function listaDeAparelhos(env) {
   // o dia a dia dos ultimos 90 dias: eventos do `diario`, Kadishim da
   // `contagem` (todos, inclusive de quem nao tem numero) e aparelhos novos
   const dias = {};
-  const dia = (d) => (dias[d] = dias[d] || { dia: d, aberturas: 0, aberturasApp: 0, kadishim: 0, novos: 0, segundos: 0, comecados: 0, treinos: 0, gravacoes: 0 });
+  const dia = (d) => (dias[d] = dias[d] || { dia: d, visitas: 0, aberturas: 0, aberturasApp: 0, kadishim: 0, novos: 0, segundos: 0, comecados: 0, treinos: 0, gravacoes: 0,
+    telas: {}, paises: {}, paisesKadish: {}, paisesNovos: {} });
+  const mais = (obj, k, n) => { obj[k] = (obj[k] || 0) + n; };
   const ev = { abertura: 'aberturas', abertura_app: 'aberturasApp', segundos: 'segundos', comecou: 'comecados', treino: 'treinos', gravou: 'gravacoes' };
   for (const l of ((await env.DB.prepare('SELECT dia, evento, n FROM diario WHERE dia >= ?').bind(d90).all()).results || [])) {
-    if (ev[l.evento]) dia(l.dia)[ev[l.evento]] += l.n;
+    if (ev[l.evento]) { dia(l.dia)[ev[l.evento]] += l.n; continue; }
+    // tela:<nome> = visitas; telaseg:<nome> = segundos -> telas[nome] = [visitas, segundos]
+    const [tipo, tela] = String(l.evento).split(':');
+    if ((tipo === 'tela' || tipo === 'telaseg') && TELAS.includes(tela)) {
+      const t = dia(l.dia).telas; t[tela] = t[tela] || [0, 0];
+      t[tela][tipo === 'tela' ? 0 : 1] += l.n;
+    }
   }
-  for (const l of ((await env.DB.prepare('SELECT dia, SUM(n) AS n FROM contagem WHERE dia >= ? GROUP BY dia').bind(d90).all()).results || [])) {
-    dia(l.dia).kadishim += l.n;
+  // de onde, por dia: so o PAIS. A cidade continua sem dia, de proposito.
+  for (const l of ((await env.DB.prepare('SELECT dia, pais, SUM(n) AS n FROM contagem WHERE dia >= ? GROUP BY dia, pais').bind(d90).all()).results || [])) {
+    dia(l.dia).kadishim += l.n; mais(dia(l.dia).paisesKadish, l.pais, l.n);
   }
-  for (const l of linhas) if (l.primeiro_dia >= d90) dia(l.primeiro_dia).novos++;
+  for (const l of linhas) if (l.primeiro_dia >= d90) { dia(l.primeiro_dia).novos++; mais(dia(l.primeiro_dia).paisesNovos, l.pais, 1); }
+  for (const l of ((await env.DB.prepare('SELECT dia, pais, n FROM visitas WHERE dia >= ?').bind(d90).all()).results || [])) {
+    dia(l.dia).visitas += l.n; mais(dia(l.dia).paises, l.pais, l.n);
+  }
+  const vis = await env.DB.prepare('SELECT SUM(n) AS n, MIN(dia) AS desde FROM visitas').first();
+  const visPais = ((await env.DB.prepare('SELECT pais, SUM(n) AS n FROM visitas GROUP BY pais ORDER BY n DESC').all()).results || []).map(l => [l.pais, l.n]);
 
   const plat = {};
   for (const l of linhas) { const k = l.plataforma || 'desconhecido'; plat[k] = (plat[k] || 0) + 1; }
@@ -213,6 +242,9 @@ async function listaDeAparelhos(env) {
   const app = await env.DB.prepare("SELECT SUM(n) AS n FROM diario WHERE evento = 'abertura_app'").first();
 
   return {
+    visitas: (vis && vis.n) || 0,
+    visitasDesde: (vis && vis.desde) || null,
+    visitasPorPais: visPais,
     pessoas: linhas.length,
     aberturas: soma('aberturas'),
     aberturasApp: (app && app.n) || 0,
@@ -357,6 +389,8 @@ export default {
           await somarUso(env, aparelho, dados.uso);
         } else if (dados && dados.evento === 'tela') {
           await somarTela(env, aparelho, dados);
+        } else if (dados && dados.evento === 'visita') {
+          await somarVisita(env, pais);
         } else if (dados && dados.evento) {
           // evento desconhecido: nao soma nada (nem como Kadish)
         } else if (await somar(env, dados, pais, cidade) && aparelho !== undefined) {

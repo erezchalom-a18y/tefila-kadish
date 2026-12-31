@@ -214,6 +214,27 @@
     ligarTela();
   }
 
+  // ---- toda visita (v82) ----
+  // Ele: "quantos acessaram, mesmo que so para ver". Sai de TODO mundo — tambem
+  // de quem nao respondeu ao aviso ou tocou "Apenas o essencial" — e por isso
+  // SEM numero de aparelho: so "abriu o app", e o Cloudflare poe o pais e o dia.
+  // Espera 3 segundos: se a pagina se recarregar sozinha para buscar a versao
+  // nova, ou a pessoa fechar na hora, nao conta (uma visita, nao duas).
+  let visitaMarcada = false;
+  function visitou() {
+    if (visitaMarcada) return;
+    visitaMarcada = true;
+    setTimeout(() => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
+        // abriu escondida (aba de fundo): conta quando aparecer
+        const quando = () => { if (document.visibilityState === 'visible') { document.removeEventListener('visibilitychange', quando); enviar({ evento: 'visita' }); } };
+        document.addEventListener('visibilitychange', quando);
+        return;
+      }
+      enviar({ evento: 'visita' });
+    }, 3000);
+  }
+
   /** Um uso do app: 'comecou' (um Kadish), 'treino', 'gravou'. Sem numero, nada sai. */
   function uso(qual) {
     const ap = aparelho();
@@ -332,7 +353,7 @@
     } catch (e) { return null; }
   }
 
-  raiz.Contador = { registrar, vigiar, resumo, ler, zerar, geral, abriu, aparelho, uso, tela, aceitar, aceitou,
+  raiz.Contador = { registrar, vigiar, resumo, ler, zerar, geral, abriu, visitou, aparelho, uso, tela, aceitar, aceitou,
                     precisaDoAviso, plataforma, instalado, cadastrados, ENDERECO_GERAL };
 })(typeof window !== 'undefined' ? window : globalThis);
 

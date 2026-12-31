@@ -279,6 +279,28 @@ confere('100 ao mesmo tempo dao 100', t2.total === 100, 'deu ' + t2.total);
   const colTela = env5.DB.db.prepare("SELECT name FROM pragma_table_info('telas')").all().map(c => c.name);
   confere('a tabela das telas NAO tem dia, hora, cidade nem nome', JSON.stringify(colTela) === '["aparelho","tela","vezes","segundos"]', colTela.join(', '));
 
+  // --- todas as visitas (v82): "quantos acessaram, mesmo que so para ver"
+  await post({ evento: 'visita' });
+  await post({ evento: 'visita' });
+  await post({ evento: 'visita' }, { pais: 'IL' });
+  await post({ evento: 'visita', aparelho: A });                                     // o numero e ignorado
+  await post({ evento: 'visita' }, { origem: 'https://site-qualquer.example' });     // de fora: nao conta
+  const d3 = await (await worker.fetch(pedido('GET', undefined, { caminho: '/aparelhos?k=' + CHAVE }), env5)).json();
+  const vp = Object.fromEntries(d3.visitasPorPais || []);
+  confere('visitas: contam todas as aberturas do app, por pais', d3.visitas === 4 && vp.BR === 3 && vp.IL === 1, JSON.stringify({ v: d3.visitas, vp }));
+  confere('visitas de fora do app nao contam', d3.visitas === 4);
+  const hoje3 = d3.dias[d3.dias.length - 1];
+  confere('visitas aparecem no dia a dia', hoje3 && hoje3.visitas === 4, JSON.stringify(hoje3));
+  // --- por dia: o que abriram e de onde (31/12)
+  confere('por dia: as telas, com visitas e tempo', JSON.stringify(hoje3.telas.ajustes) === '[3,65]' && JSON.stringify(hoje3.telas.porquem) === '[1,90]', JSON.stringify(hoje3.telas));
+  confere('por dia: tela inventada nao aparece', Object.keys(hoje3.telas).length === 2, JSON.stringify(hoje3.telas));
+  confere('por dia: de onde vieram os acessos, os Kadishim e as pessoas novas',
+    JSON.stringify(hoje3.paises) === '{"BR":3,"IL":1}' && hoje3.paisesKadish.BR === 1 && hoje3.paisesNovos.BR === 2, JSON.stringify([hoje3.paises, hoje3.paisesKadish, hoje3.paisesNovos]));
+  confere('por dia: nada de aparelho nem de cidade', !JSON.stringify(d3.dias).includes(A) && !JSON.stringify(d3.dias).includes('Jerusalem'));
+  const colVis = env5.DB.db.prepare("SELECT name FROM pragma_table_info('visitas')").all().map(c => c.name);
+  confere('a tabela de visitas NAO tem aparelho, hora, cidade nem nome', JSON.stringify(colVis) === '["dia","pais","n"]', colVis.join(', '));
+  confere('uma visita nao cria aparelho', d3.pessoas === 2, 'pessoas=' + d3.pessoas);
+
   const pub = await (await worker.fetch(pedido('GET'), env5)).json();
   confere('os totais publicos continuam sem uso, tempo ou aparelho', !('segundos' in pub) && !('dias' in pub) && !JSON.stringify(pub).includes(A));
 }

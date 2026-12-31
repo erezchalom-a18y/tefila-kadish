@@ -61,6 +61,19 @@
   .barra .tr i{position:absolute;left:0;top:0;bottom:0;background:var(--marca);border-radius:0 4px 4px 0;min-width:2px}
   .barra .vl{font-family:var(--sans);font-variant-numeric:tabular-nums;font-weight:600;font-size:14px;text-align:right;white-space:nowrap}
   .barra .vl small{color:var(--fraco);font-weight:400}
+  /* dia por dia: uma linha por dia, que abre com de onde e o que abriram */
+  .dias{padding:6px 0}
+  .dias .cab,.dias summary{display:grid;grid-template-columns:18px 1.25fr repeat(4,1fr);gap:6px;align-items:center;padding:9px 14px}
+  .dias .cab{color:var(--fraco);font:12.5px/1.25 var(--sans);border-bottom:1px solid var(--linha)}
+  .dias details{margin:0;border-bottom:1px solid var(--grade)}
+  .dias details:last-child{border-bottom:none}
+  .dias summary{color:var(--txt);font-size:14.5px;list-style:none;min-height:44px}
+  .dias summary::-webkit-details-marker{display:none}
+  .dias summary::before{content:'›';color:var(--fraco);transition:transform .15s}
+  .dias details[open] summary::before{transform:rotate(90deg)}
+  .dias .n{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--sans)}
+  .dias .det{padding:2px 14px 14px 38px;display:grid;gap:10px}
+  .dias .det b{display:block;font:600 12.5px var(--sans);color:var(--fraco);margin-bottom:2px}
   /* colunas do dia a dia */
   .multi{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
   .graf h3{font-size:15px;margin:0;font-weight:600}
@@ -198,13 +211,37 @@ function larguraDoGrafico() {
   return Math.max(220, Math.round((duas ? (util - 12) / 2 : util) - 38));   // menos o recheio do cartao
 }
 
+/** DIA POR DIA (31/12, pedido dele: "quero tudo isso no contador e por dia").
+ *  Uma linha por dia com movimento, do mais novo ao mais antigo; tocar abre de
+ *  onde vieram, o que abriram e o que fizeram. */
+function diaPorDia(lista) {
+  const dias = (lista || []).slice().reverse();
+  if (!dias.length) return '<div class="cartao"><div class="vazio">Ainda nada.</div></div>';
+  const lugares = (o) => Object.entries(o || {}).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${esc(pais(k))} ${num(n)}`).join(' · ');
+  return `<div class="cartao dias"><div class="cab"><span></span><span>dia</span><span class="n">acessos</span><span class="n">novas</span><span class="n">tempo</span><span class="n">Kadishim</span></div>` +
+    dias.map(d => {
+      // antes da v82 so havia os acessos de quem aceitou o aviso; vale o maior
+      const acessos = Math.max(d.visitas || 0, d.aberturas || 0);
+      const telas = Object.entries(d.telas || {}).sort((a, b) => b[1][0] - a[1][0] || b[1][1] - a[1][1]);
+      const onde = [['Acessos', lugares(d.paises)], ['Kadishim', lugares(d.paisesKadish)], ['Pessoas novas', lugares(d.paisesNovos)]].filter(x => x[1]);
+      const fizeram = [[d.comecados, 'Kadish começado', 'Kadishim começados'], [d.kadishim, 'Kadish até o fim', 'Kadishim até o fim'],
+        [d.treinos, 'entrada no Treino', 'entradas no Treino'], [d.gravacoes, 'gravação da voz', 'gravações da voz'],
+        [d.aberturasApp, 'entrada pelo app salvo', 'entradas pelo app salvo']].filter(x => x[0] > 0).map(([n, um, varios]) => `${num(n)} ${n === 1 ? um : varios}`);
+      return `<details><summary><span>${esc(diaCurto(d.dia))}</span><span class="n">${num(acessos)}</span><span class="n">${num(d.novos)}</span>` +
+        `<span class="n">${d.segundos ? esc(tempo(d.segundos)) : '—'}</span><span class="n">${num(d.kadishim)}</span></summary><div class="det">` +
+        `<div><b>De onde</b>${onde.length ? onde.map(([r, t]) => `${r}: ${t}`).join('<br>') : 'não registrado neste dia'}</div>` +
+        `<div><b>O que abriram</b>${telas.length ? telas.map(([t, [v, s]]) => `${esc(nome(t))}: ${num(v)} ${v === 1 ? 'visita' : 'visitas'}, ${esc(tempo(s))}`).join('<br>') : 'não registrado neste dia'}</div>` +
+        `<div><b>O que fizeram</b>${fizeram.length ? fizeram.join('<br>') : 'só olharam'}</div></div></details>`;
+    }).join('') + '</div>';
+}
+
 /** Os ultimos n dias, um por um, preenchendo com zero os dias sem nada. */
 function ultimosDias(lista, n) {
   const por = Object.fromEntries((lista || []).map(d => [d.dia, d]));
   const out = [];
   for (let i = n - 1; i >= 0; i--) {
     const dia = new Date(Date.now() - i * 86400000).toISOString().slice(0, 10);
-    out.push(Object.assign({ dia, aberturas: 0, aberturasApp: 0, kadishim: 0, novos: 0, segundos: 0, comecados: 0, treinos: 0, gravacoes: 0 }, por[dia] || {}));
+    out.push(Object.assign({ dia, visitas: 0, aberturas: 0, aberturasApp: 0, kadishim: 0, novos: 0, segundos: 0, comecados: 0, treinos: 0, gravacoes: 0 }, por[dia] || {}));
   }
   return out;
 }
@@ -258,10 +295,11 @@ function desenharUso(res, g) {
      <div class="heroi"><div class="n">${num(p)}</div>
        <div class="r">${p === 1 ? 'pessoa (aparelho) usou o app' : 'pessoas (aparelhos) usaram o app'}${desde ? ' desde ' + esc(diaBR(desde)) : ''}</div></div>
      <div class="tiles" style="margin-top:14px">
+       ${tile('Acessos de todo mundo', num(d.visitas), 'inclui quem só olhou' + (d.visitasDesde ? ' · desde ' + esc(diaCurto(d.visitasDesde)) : ''))}
        ${tile('Ativas nos últimos 7 dias', num(d.ativos7), pct(d.ativos7, p) + ' das pessoas')}
        ${tile('Ativas nos últimos 30 dias', num(d.ativos30), pct(d.ativos30, p) + ' das pessoas')}
        ${tile('Voltaram outro dia', num(d.voltaram), pct(d.voltaram, p) + ' das pessoas')}
-       ${tile('Acessos (app aberto)', num(d.aberturas), p ? (d.aberturas / p).toFixed(1).replace('.', ',') + ' por pessoa' : '')}
+       ${tile('Acessos de quem aceitou o aviso', num(d.aberturas), p ? (d.aberturas / p).toFixed(1).replace('.', ',') + ' por pessoa' : '')}
        ${tile('Kadishim ditos até o fim', num(kadTotal), 'de todo mundo')}
        ${tile('Tempo total no app', tempo(d.segundos), '')}
        ${tile('Tempo médio por pessoa', tempo(p ? d.segundos / p : 0), '')}
@@ -278,14 +316,24 @@ function desenharUso(res, g) {
         ['Disseram até o fim', d.terminaram || 0, `${num(d.terminaram)} <small>· ${pct(d.terminaram, p)}</small>`, `${num(d.kadishim)} Kadishim`],
       ], { max: p || 1 })}</div>
 
-     <h2 class="sec">dia a dia · últimos 30 dias</h2>
+     <h2 class="sec">dia por dia</h2>
+     <p class="sub">Toque num dia para ver de onde vieram e o que abriram. “Novas” são as pessoas que abriram o app pela primeira vez.</p>
+     ${diaPorDia(d.dias)}
+     <p class="sub" style="margin-top:0">Tempo e telas são de quem aceitou o aviso. O dia do contador vira às 21h de Brasília. As telas por dia começam na versão 82; antes dela só há o total.</p>
+
+     <h2 class="sec">dia a dia em gráficos · últimos 30 dias</h2>
      <div class="multi">
-       ${colunas('Acessos', dias30, 'aberturas', { total: `${num(soma('aberturas'))} no período` })}
+       ${colunas('Acessos de todo mundo', dias30, 'visitas', { total: `${num(soma('visitas'))} no período · inclui quem só olhou` })}
+       ${colunas('Acessos de quem aceitou o aviso', dias30, 'aberturas', { total: `${num(soma('aberturas'))} no período` })}
        ${colunas('Kadishim ditos até o fim', dias30, 'kadishim', { total: `${num(soma('kadishim'))} no período` })}
        ${colunas('Pessoas novas', dias30, 'novos', { total: `${num(soma('novos'))} no período` })}
        ${colunas('Tempo no app', dias30, 'segundos', { formata: tempo, total: `${tempo(soma('segundos'))} no período` })}
        ${colunas('Entradas pelo app salvo', dias30, 'aberturasApp', { total: `${num(soma('aberturasApp'))} no período` })}
      </div>
+
+     ${(d.visitasPorPais || []).length ? `<h2 class="sec">de onde acessam</h2>
+     <p class="sub">Todos os acessos, inclusive de quem só olhou, por país.</p>
+     <div class="cartao">${barras(d.visitasPorPais.map(([k, n]) => [pais(k), n]))}</div>` : ''}
 
      <h2 class="sec">páginas do app</h2>
      <p class="sub">Em que telas as pessoas entram e quanto tempo ficam em cada uma.</p>
@@ -320,7 +368,7 @@ function desenharUso(res, g) {
      <div class="nota">
        <p><b>“Pessoa” aqui é um aparelho</b>, identificado por um número sorteado no próprio telefone, que não diz quem é. Quem usa celular e iPad conta duas vezes; quem apaga os dados do navegador volta como aparelho novo.</p>
        <p>Só entram aqui os aparelhos que tocaram <b>“OK, prosseguir”</b> no aviso de privacidade. Quem tocou “Apenas o essencial” não aparece, mas os Kadishim dele continuam no total. Quem tinha aceitado o aviso antigo vê o aviso de novo e só passa a contar ao aceitar o novo.</p>
-       <p><b>Acessos e páginas contam só esses aparelhos.</b> Quem tocou “Apenas o essencial” usa o app sem ser contado: é a promessa do aviso de privacidade. Por isso o número real de acessos é um pouco maior que o daqui.</p>
+       <p><b>“Acessos de todo mundo”</b> conta toda vez que o app é aberto, inclusive por quem só olhou ou tocou “Apenas o essencial” — sem número de aparelho, só o dia e o país. Por isso ele diz <b>quantos acessos</b>, mas não <b>quantas pessoas</b>: sem o número não há como saber se duas visitas são da mesma pessoa. Pessoas, tempo, páginas e uso contam só quem aceitou o aviso.</p>
        <p>Não há hora, cidade, endereço de internet nem nome nesta parte. De “Por quem rezo” chega só <b>quantos</b> nomes há, nunca os nomes. Tempo, uso, tipo de aparelho e páginas começaram a ser contados em 08/12/2026.</p>
      </div>`;
   ligarDicas(dias30, { segundos: tempo });

@@ -78,10 +78,15 @@ const esconder = (pag) => pag.evaluate(() => {
 {
   const { ctx, pag, enviados, erros } = await abrir({ memoriais: { lista: [{ id: 'p1', name: NOME_SECRETO }, { id: 'p2', name: 'Outro Nome' }], atual: 'p1' } });
   confere('aparelho novo: o aviso de privacidade aparece', await banner(pag));
-  confere('antes de responder, nada de uso sai', enviados.length === 0, JSON.stringify(enviados));
+  // v82: a VISITA sai de todo mundo, sem numero de aparelho; nada mais.
+  // (ela espera 3 s depois de abrir: a medida vem depois disso)
+  await pag.waitForTimeout(3500);
+  confere('antes de responder, so a visita sai — uma vez, sem numero de aparelho',
+    enviados.length === 1 && enviados[0].evento === 'visita' && Object.keys(enviados[0]).length === 1, JSON.stringify(enviados));
   await pag.waitForTimeout(3500);   // lendo o aviso antes de responder: esse tempo NAO pode contar
   const texto = await pag.evaluate(() => document.querySelector('#consentBanner [data-i18n="consent_text"]').textContent);
   confere('o aviso diz que conta tempo, Treino e tipo de aparelho', /por quanto tempo/.test(texto) && /Treino/.test(texto) && /tipo de aparelho/.test(texto), texto);
+  confere('o aviso diz que conta quantas vezes o app e aberto, sem saber quem e', /quantas vezes é aberto, sem saber quem é/.test(texto), texto);
   await pag.click('#consentAccept');
   await pag.waitForTimeout(500);
   await pag.click('#mpKadish'); await pag.waitForTimeout(300); await pag.click('#mpRezar'); await pag.waitForTimeout(300);
@@ -144,7 +149,8 @@ const esconder = (pag) => pag.evaluate(() => {
   confere('quem aceitou o aviso velho ve o aviso de novo', await banner(pag));
   await pag.evaluate(() => { const a = document.getElementById('audioPlayer'); a.muted = true; a.currentTime = 0; return a.play().catch(() => {}); });
   await pag.waitForTimeout(1200);
-  confere('e, ate aceitar o novo, nada de uso nem abertura sai', !enviados.some(e => e.evento), JSON.stringify(enviados));
+  confere('e, ate aceitar o novo, nada de uso nem abertura sai (so a visita, sem numero)',
+    enviados.every(e => e.evento === 'visita' && !e.aparelho), JSON.stringify(enviados));
   await ctx.close();
 }
 
@@ -157,8 +163,8 @@ const esconder = (pag) => pag.evaluate(() => {
   await pag.click('#treinoToggle'); await pag.waitForTimeout(300);
   await pag.waitForTimeout(3200); await esconder(pag); await pag.waitForTimeout(300);
   await pag.click('#mpAjustes'); await pag.waitForTimeout(400); await esconder(pag); await pag.waitForTimeout(300);
-  confere('"Apenas o essencial": nenhum numero de aparelho, abertura, uso, tela ou tempo sai',
-    !enviados.some(e => e.aparelho || e.evento), JSON.stringify(enviados));
+  confere('"Apenas o essencial": nenhum numero de aparelho, abertura, uso, tela ou tempo sai — so UMA visita, sem numero',
+    enviados.filter(e => e.evento === 'visita').length === 1 && enviados.every(e => e.evento === 'visita' && !e.aparelho), JSON.stringify(enviados));
   await ctx.close();
 }
 

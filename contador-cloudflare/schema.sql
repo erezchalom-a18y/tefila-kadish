@@ -84,3 +84,16 @@ CREATE TABLE IF NOT EXISTS telas (
   segundos INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (aparelho, tela)
 );
+
+-- Todas as visitas (08/12, v82). DECISAO DELE: "quantos acessaram, mesmo que
+-- so para ver". Conta TODA abertura do app, inclusive de quem nao respondeu ao
+-- aviso ou tocou "Apenas o essencial" — por isso SEM numero de aparelho: so o
+-- dia, o pais e quantos. E a mesma forma da contagem de Kadishim, que sempre
+-- valeu para todos. Da o total de acessos; "quantas pessoas" continua so de
+-- quem aceitou (sem numero nao ha como saber se duas visitas sao a mesma pessoa).
+CREATE TABLE IF NOT EXISTS visitas (
+  dia  TEXT    NOT NULL,
+  pais TEXT    NOT NULL,
+  n    INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (dia, pais)
+);
