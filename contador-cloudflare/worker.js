@@ -270,11 +270,14 @@ async function listaDeAparelhos(env) {
 }
 
 /** A chave confere? Sem o segredo configurado no Worker, NUNCA confere. */
+// O campo "Value" do Cloudflare aceita varias linhas: um Enter ou um espaco no fim
+// entra na senha sem ninguem ver, e ela nunca mais confere (31/12). Por isso as
+// pontas em branco nao contam, dos dois lados.
+const chaveCerta = (env) => (env && typeof env.CHAVE_CONTADOR === 'string') ? env.CHAVE_CONTADOR.trim() : '';
 function chaveConfere(env, pedido) {
-  const certa = env && env.CHAVE_CONTADOR;
-  if (!certa || typeof certa !== 'string' || certa.length < 12) return false;
-  const k = new URL(pedido.url).searchParams.get('k') || '';
-  return k === certa;
+  const certa = chaveCerta(env);
+  if (certa.length < 12) return false;
+  return (new URL(pedido.url).searchParams.get('k') || '').trim() === certa;
 }
 
 async function somar(env, dados, pais, cidade) {
@@ -344,7 +347,10 @@ export default {
       const json = { ...cab, 'Content-Type': 'application/json; charset=utf-8',
                      'Cache-Control': 'no-store' };
       if (!chaveConfere(env, pedido)) {
-        return new Response(JSON.stringify({ erro: 'chave errada' }), { status: 403, headers: json });
+        // diz SO se a senha guardada no Cloudflare e curta demais para valer (e ai
+        // nenhuma abre); nunca nada sobre a senha digitada
+        const curta = chaveCerta(env).length < 12;
+        return new Response(JSON.stringify({ erro: 'chave errada', configurar: curta }), { status: 403, headers: json });
       }
       try {
         return new Response(JSON.stringify(await listaDeAparelhos(env)), { headers: json });

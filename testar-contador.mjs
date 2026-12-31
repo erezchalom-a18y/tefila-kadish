@@ -191,6 +191,12 @@ confere('100 ao mesmo tempo dao 100', t2.total === 100, 'deu ' + t2.total);
   confere('com a chave errada a lista nao sai', (await lista('errada-errada-errada')).status === 403);
   confere('sem a chave configurada no Worker, nem a "certa" abre',
     (await lista(CHAVE, { DB: env4.DB })).status === 403);
+  confere('Enter ou espaco no fim da senha do Cloudflare nao atrapalha',
+    (await lista(CHAVE, { ...env4, CHAVE_CONTADOR: CHAVE + '\n' })).status === 200 && (await lista('errada-errada-errada', { ...env4, CHAVE_CONTADOR: CHAVE + '\n' })).status === 403);
+  confere('a recusa diz se a senha do Cloudflare e curta, e nada mais',
+    JSON.stringify([await (await lista('x', { DB: env4.DB, CHAVE_CONTADOR: 'curta' })).json(), await (await lista('x')).json()]) ===
+    '[{"erro":"chave errada","configurar":true},{"erro":"chave errada","configurar":false}]');
+  confere('senha so de espacos nao abre', (await lista('            ', { DB: env4.DB, CHAVE_CONTADOR: '            ' })).status === 403);
   confere('chave curta demais no Worker deixa a porta fechada',
     (await lista('curta', { DB: env4.DB, CHAVE_CONTADOR: 'curta' })).status === 403);
 

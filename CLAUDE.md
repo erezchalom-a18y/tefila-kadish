@@ -4980,3 +4980,6 @@ com "mostrar a senha"; o `?k=` continua valendo.
 no nome de um passo do `checagens.yml` (v79) invalidou o arquivo, e o workflow
 falhava em 0 s, sem rodar nada. Nome de passo com dois-pontos vai entre aspas; e
 depois de mexer no workflow, ver no GitHub se ele RODOU, não só se foi enviado.
+O campo "Value" do Cloudflare aceita várias linhas: um Enter no fim da senha
+entrava nela e nunca mais conferia. O worker ignora espaço e Enter nas pontas, e
+a recusa diz (`configurar: true`) só se a senha guardada lá for curta demais.

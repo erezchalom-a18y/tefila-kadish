@@ -267,7 +267,7 @@ async function lerUso() {
     u.pathname = u.pathname.replace(/\/+$/, '') + '/aparelhos';
     u.searchParams.set('k', chave);
     const r = await fetch(u, { cache: 'no-store' });
-    if (r.status === 403) return { senhaErrada: true };
+    if (r.status === 403) { const x = await r.json().catch(() => ({})); return { senhaErrada: true, curta: !!x.configurar }; }
     if (!r.ok) return { falhou: true };
     return { d: await r.json() };
   } catch (e) { return { falhou: true }; }
@@ -282,7 +282,7 @@ function desenharUso(res, g) {
     // separa, o + vira espaco. O ?k= continua valendo para quem ja usa.
     alvo.innerHTML = `<h2 class="sec">como o app está sendo usado</h2><div class="nota">` + (res.falhou
       ? `<p>Não consegui buscar os números de uso agora. Tente de novo daqui a pouco.</p>`
-      : `<p>${res.senhaErrada ? '<b style="color:var(--alerta)">Essa senha não abriu.</b> Digite de novo a senha do contador.' : '<b>Digite a senha do contador</b> para ver pessoas, acessos, tempo e o dia por dia.'}</p>
+      : `<p>${res.curta ? '<b style="color:var(--alerta)">A senha guardada no Cloudflare tem menos de 12 letras ou números, e por isso não vale.</b> Troque por uma maior lá e volte aqui.' : res.senhaErrada ? '<b style="color:var(--alerta)">Essa senha não abriu.</b> Digite de novo a senha do contador.' : '<b>Digite a senha do contador</b> para ver pessoas, acessos, tempo e o dia por dia.'}</p>
          <form id="formSenha" class="senha"><label for="campoSenha">Senha do contador</label>
            <input id="campoSenha" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false">
            <label class="ver"><input id="verSenha" type="checkbox"> mostrar a senha</label>
