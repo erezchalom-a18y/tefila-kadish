@@ -1,6 +1,6 @@
 # STATUS — Kadish
 
-Gerado por `gerar-status.py` no commit `9d9f2e1`, de 08/12/2026 18:01.
+Gerado por `gerar-status.py` no commit `645c68d`, de 31/12/2026 04:57.
 Atualizado sozinho pelo GitHub Actions a cada push na main.
 
 ## As checagens
